@@ -42,21 +42,21 @@ export const CompletedState = ({ data }: Props) => {
   const doneCount = actionItems.filter((item) => item.done).length;
 
   return (
-    <div className="flex flex-col gap-y-4">
+    <div className="flex flex-col gap-y-4 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 duration-500">
       <Tabs defaultValue="summary">
-        <div className="bg-white rounded-lg border px-3">
+        <div className="rounded-3xl bg-card px-3 py-2 shadow-xl shadow-emerald-900/5 ring-1 ring-emerald-900/5 dark:ring-white/5">
           <ScrollArea>
-            <TabsList className="p-0 bg-background justify-start rounded-none h-13">
+            <TabsList className="h-11 justify-start gap-1 bg-transparent p-0">
               <TabsTrigger
                 value="summary"
-                className="text-muted-foreground rounded-none bg-background data-[state=active]:shadow-none border-b-2 border-transparent data-[state=active]:border-b-primary data-[state=active]:text-accent-foreground h-full hover:text-accent-foreground"
+                className="h-10 shrink-0 rounded-full px-4 font-medium text-muted-foreground transition-all hover:bg-emerald-50 hover:text-emerald-900 data-[state=active]:bg-emerald-600 data-[state=active]:text-white data-[state=active]:shadow-md data-[state=active]:shadow-emerald-600/30 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-200"
               >
                 <BookOpenTextIcon />
                 Summary
               </TabsTrigger>
               <TabsTrigger
                 value="action-items"
-                className="text-muted-foreground rounded-none bg-background data-[state=active]:shadow-none border-b-2 border-transparent data-[state=active]:border-b-primary data-[state=active]:text-accent-foreground h-full hover:text-accent-foreground"
+                className="h-10 shrink-0 rounded-full px-4 font-medium text-muted-foreground transition-all hover:bg-emerald-50 hover:text-emerald-900 data-[state=active]:bg-emerald-600 data-[state=active]:text-white data-[state=active]:shadow-md data-[state=active]:shadow-emerald-600/30 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-200"
               >
                 <ListChecksIcon />
                 Action Items
@@ -71,7 +71,7 @@ export const CompletedState = ({ data }: Props) => {
               </TabsTrigger>
               <TabsTrigger
                 value="decisions"
-                className="text-muted-foreground rounded-none bg-background data-[state=active]:shadow-none border-b-2 border-transparent data-[state=active]:border-b-primary data-[state=active]:text-accent-foreground h-full hover:text-accent-foreground"
+                className="h-10 shrink-0 rounded-full px-4 font-medium text-muted-foreground transition-all hover:bg-emerald-50 hover:text-emerald-900 data-[state=active]:bg-emerald-600 data-[state=active]:text-white data-[state=active]:shadow-md data-[state=active]:shadow-emerald-600/30 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-200"
               >
                 <ScaleIcon />
                 Decisions
@@ -86,28 +86,28 @@ export const CompletedState = ({ data }: Props) => {
               </TabsTrigger>
               <TabsTrigger
                 value="follow-up"
-                className="text-muted-foreground rounded-none bg-background data-[state=active]:shadow-none border-b-2 border-transparent data-[state=active]:border-b-primary data-[state=active]:text-accent-foreground h-full hover:text-accent-foreground"
+                className="h-10 shrink-0 rounded-full px-4 font-medium text-muted-foreground transition-all hover:bg-emerald-50 hover:text-emerald-900 data-[state=active]:bg-emerald-600 data-[state=active]:text-white data-[state=active]:shadow-md data-[state=active]:shadow-emerald-600/30 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-200"
               >
                 <MailIcon />
                 Follow-up Email
               </TabsTrigger>
               <TabsTrigger
                 value="transcript"
-                className="text-muted-foreground rounded-none bg-background data-[state=active]:shadow-none border-b-2 border-transparent data-[state=active]:border-b-primary data-[state=active]:text-accent-foreground h-full hover:text-accent-foreground"
+                className="h-10 shrink-0 rounded-full px-4 font-medium text-muted-foreground transition-all hover:bg-emerald-50 hover:text-emerald-900 data-[state=active]:bg-emerald-600 data-[state=active]:text-white data-[state=active]:shadow-md data-[state=active]:shadow-emerald-600/30 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-200"
               >
                 <FileTextIcon />
                 Transcript
               </TabsTrigger>
               <TabsTrigger
                 value="recording"
-                className="text-muted-foreground rounded-none bg-background data-[state=active]:shadow-none border-b-2 border-transparent data-[state=active]:border-b-primary data-[state=active]:text-accent-foreground h-full hover:text-accent-foreground"
+                className="h-10 shrink-0 rounded-full px-4 font-medium text-muted-foreground transition-all hover:bg-emerald-50 hover:text-emerald-900 data-[state=active]:bg-emerald-600 data-[state=active]:text-white data-[state=active]:shadow-md data-[state=active]:shadow-emerald-600/30 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-200"
               >
                 <FileVideoIcon />
                 Recording
               </TabsTrigger>
               <TabsTrigger
                 value="chat"
-                className="text-muted-foreground rounded-none bg-background data-[state=active]:shadow-none border-b-2 border-transparent data-[state=active]:border-b-primary data-[state=active]:text-accent-foreground h-full hover:text-accent-foreground"
+                className="h-10 shrink-0 rounded-full px-4 font-medium text-muted-foreground transition-all hover:bg-emerald-50 hover:text-emerald-900 data-[state=active]:bg-emerald-600 data-[state=active]:text-white data-[state=active]:shadow-md data-[state=active]:shadow-emerald-600/30 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-200"
               >
                 <SparklesIcon />
                 Ask AI
@@ -123,7 +123,7 @@ export const CompletedState = ({ data }: Props) => {
           <Transcript meetingId={data.id}/>
         </TabsContent>
         <TabsContent value="recording">
-          <div className="bg-white rounded-lg border px-4 py-5">
+          <div className="rounded-3xl bg-card px-6 py-6 shadow-xl shadow-emerald-900/5 ring-1 ring-emerald-900/5 dark:ring-white/5">
             <video
               src={data.recordingUrl!}
               className="w-full rounded-lg"
@@ -132,7 +132,7 @@ export const CompletedState = ({ data }: Props) => {
           </div>
         </TabsContent>
         <TabsContent value="summary">
-          <div className="bg-white rounded-lg border">
+          <div className="overflow-hidden rounded-3xl bg-card shadow-xl shadow-emerald-900/5 ring-1 ring-emerald-900/5 dark:ring-white/5">
             <div className="px-4 py-5 gap-y-5 flex flex-col col-span-5">
               <h2 className="text-2xl font-medium capitalize">{data.name}</h2>
               <div className="flex gap-x-2 items-center">
@@ -219,7 +219,7 @@ export const CompletedState = ({ data }: Props) => {
           <ActionItemsPanel data={data} />
         </TabsContent>
         <TabsContent value="decisions">
-          <div className="bg-white rounded-lg border px-4 py-5">
+          <div className="rounded-3xl bg-card px-6 py-6 shadow-xl shadow-emerald-900/5 ring-1 ring-emerald-900/5 dark:ring-white/5">
             {decisions.length === 0 ? (
               <EmptyInsights
                 title="No decisions captured"
@@ -230,7 +230,7 @@ export const CompletedState = ({ data }: Props) => {
                 {decisions.map((decision, index) => (
                   <li
                     key={`${index}-${decision}`}
-                    className="flex items-start gap-x-3 rounded-lg border border-emerald-800/10 bg-emerald-500/5 px-4 py-3"
+                    className="flex items-start gap-x-3 rounded-2xl bg-emerald-50/80 px-4 py-3 ring-1 ring-emerald-600/10 transition-colors hover:bg-emerald-50 dark:bg-emerald-500/5 dark:hover:bg-emerald-500/10"
                   >
                     <ScaleIcon className="mt-0.5 size-4 shrink-0 text-emerald-700" />
                     <span className="text-sm leading-relaxed">{decision}</span>
@@ -282,7 +282,7 @@ const ActionItemsPanel = ({ data }: Props) => {
   );
 
   return (
-    <div className="bg-white rounded-lg border px-4 py-5">
+    <div className="rounded-3xl bg-card px-6 py-6 shadow-xl shadow-emerald-900/5 ring-1 ring-emerald-900/5 dark:ring-white/5">
       {actionItems.length === 0 ? (
         <EmptyInsights
           title="No action items captured"
@@ -307,7 +307,7 @@ const ActionItemsPanel = ({ data }: Props) => {
             {actionItems.map((item) => (
               <li
                 key={item.id}
-                className="flex items-start gap-x-3 rounded-lg border px-4 py-3"
+                className="flex items-start gap-x-3 rounded-2xl bg-emerald-50/60 px-4 py-3 ring-1 ring-emerald-600/10 transition-colors hover:bg-emerald-50 dark:bg-emerald-500/5 dark:hover:bg-emerald-500/10"
               >
                 <Checkbox
                   checked={item.done}
@@ -376,7 +376,7 @@ const FollowUpEmailPanel = ({ email }: { email: string | null }) => {
   };
 
   return (
-    <div className="bg-white rounded-lg border px-4 py-5">
+    <div className="rounded-3xl bg-card px-6 py-6 shadow-xl shadow-emerald-900/5 ring-1 ring-emerald-900/5 dark:ring-white/5">
       {!email ? (
         <EmptyInsights
           title="No follow-up email yet"
@@ -398,7 +398,7 @@ const FollowUpEmailPanel = ({ email }: { email: string | null }) => {
               {copied ? "Copied" : "Copy email"}
             </Button>
           </div>
-          <pre className="whitespace-pre-wrap rounded-lg border border-emerald-800/10 bg-emerald-500/5 px-4 py-4 font-sans text-sm leading-relaxed">
+          <pre className="whitespace-pre-wrap rounded-2xl bg-emerald-50/80 px-5 py-4 font-sans text-sm leading-relaxed ring-1 ring-emerald-600/10 dark:bg-emerald-500/5">
             {email}
           </pre>
         </div>

@@ -57,7 +57,7 @@ const steps = [
   },
   {
     title: "Start the meeting",
-    text: "Jump on a video call with your agent. Minvara records and transcribes as you talk.",
+    text: "Jump on a video call with your agent. Meetzo records and transcribes as you talk.",
   },
   {
     title: "Get the summary",
@@ -181,7 +181,7 @@ export default function LandingPage() {
       {/* Nav */}
       <header className="sticky top-0 z-50 border-b border-green-100/80 bg-white/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" aria-label="Minvara home">
+          <Link href="/" aria-label="Meetzo home">
             <Logo size={36} />
           </Link>
           <nav className="hidden items-center gap-8 text-sm font-medium text-green-950/80 md:flex">
@@ -226,7 +226,7 @@ export default function LandingPage() {
               don&apos;t have to
             </h1>
             <p className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 mx-auto mt-5 max-w-2xl text-base text-pretty text-muted-foreground duration-700 sm:text-lg">
-              Minvara joins your video calls with custom AI agents, transcribes every word, and
+              Meetzo joins your video calls with custom AI agents, transcribes every word, and
               turns each meeting into a smart summary you can search and chat with later.
             </p>
             <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 mt-8 flex flex-col items-center justify-center gap-3 duration-700 sm:flex-row">
@@ -261,7 +261,7 @@ export default function LandingPage() {
               Everything after &ldquo;hello&rdquo;, handled
             </h2>
             <p className="mt-3 text-muted-foreground">
-              From the first word to the final action item, Minvara keeps the record for you.
+              From the first word to the final action item, Meetzo keeps the record for you.
             </p>
           </div>
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -319,7 +319,7 @@ export default function LandingPage() {
                 Your next meeting could summarise itself
               </h2>
               <p className="mx-auto mt-3 max-w-xl text-green-100/85">
-                Create your free account, add an AI agent, and let Minvara take the notes from
+                Create your free account, add an AI agent, and let Meetzo take the notes from
                 here.
               </p>
               <Button

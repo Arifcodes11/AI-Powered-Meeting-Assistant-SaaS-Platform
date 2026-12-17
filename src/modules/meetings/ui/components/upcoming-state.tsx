@@ -11,14 +11,14 @@ export const UpcomingState = ({
   meetingId,
 }: Props) => {
   return (
-    <div className="bg-white rounded-lg px-4 py-5 flex flex-col gap-y-8 items-center justify-center">
+    <div className="flex flex-col gap-y-5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 duration-500">
       <EmptyState
         image="/upcoming.svg"
         title="Not started yet"
         description="Once you start this meeting, a summary will appear here"
       />
-      <div className="flex flex-col-reverse lg:flex-row lg:justify-center items-center gap-2 w-full">
-        <Button asChild className="w-full lg:w-auto">
+      <div className="flex w-full flex-col-reverse items-center justify-center gap-2 lg:flex-row">
+        <Button asChild className="h-12 w-full rounded-full px-7 text-base font-semibold shadow-lg shadow-emerald-600/25 transition-transform motion-safe:hover:scale-[1.03] motion-safe:active:scale-95 lg:w-auto">
           <Link href={`/call/${meetingId}`}>
             <VideoIcon />
             Start meeting

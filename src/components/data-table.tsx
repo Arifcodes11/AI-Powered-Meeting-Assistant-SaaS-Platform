@@ -32,7 +32,7 @@ export function DataTable<TData, TValue>({
   })
 
   return (
-    <div className="overflow-hidden rounded-lg border bg-background">
+    <div className="overflow-hidden rounded-3xl bg-card shadow-xl shadow-emerald-900/5 ring-1 ring-emerald-900/5 dark:shadow-black/20 dark:ring-white/5">
       <Table>
         <TableBody>
           {table.getRowModel().rows?.length ? (
@@ -41,10 +41,10 @@ export function DataTable<TData, TValue>({
                 onClick={() => onRowClick?.(row.original)}
                 key={row.id}
                 data-state={row.getIsSelected() && "selected"}
-                className="cursor-pointer"
+                className="group cursor-pointer border-emerald-900/5 transition-colors last:border-0 hover:bg-emerald-50/80 dark:border-white/5 dark:hover:bg-emerald-500/5"
               >
                 {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id} className="text-sm p-4">
+                  <TableCell key={cell.id} className="px-5 py-4 text-sm first:pl-6 last:pr-6">
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </TableCell>
                 ))}
@@ -52,7 +52,7 @@ export function DataTable<TData, TValue>({
             ))
           ) : (
             <TableRow>
-              <TableCell colSpan={columns.length} className="h-19 text-center text-muted-foreground">
+              <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
                 No results.
               </TableCell>
             </TableRow>

@@ -64,35 +64,37 @@ export const AgentIdView = ({ agentId }: Props) => {
         onOpenChange={setUpdateAgentDialogOpen}
         initialValues={data}
       />
-      <div className="flex-1 py-4 px-4 md:px-8 flex flex-col gap-y-4">
+      <div className="flex flex-1 flex-col gap-y-4 px-4 pt-6 pb-6 md:px-8 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 duration-500">
         <AgentIdViewHeader
           agentId={agentId}
           agentName={data.name}
           onEdit={() => setUpdateAgentDialogOpen(true)}
           onRemove={handleRemoveAgent}
         />
-        <div className="bg-white rounded-lg border">
-          <div className="px-4 py-5 gap-y-5 flex-col col-span-5">
-            <div className="flex items-center gap-x-3">
+        <div className="overflow-hidden rounded-3xl bg-card shadow-xl shadow-emerald-900/5 ring-1 ring-emerald-900/5 dark:ring-white/5">
+          <div className="bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-800 px-6 py-6">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
               <GeneratedAvatar
                 variant="botttsNeutral"
                 seed={data.name}
-                className="size-10"
+                className="size-16 shrink-0 rounded-3xl bg-white/15 ring-2 ring-white/40"
               />
-              <h2 className="text-2xl font-medium ">{data.name}</h2>
+              <div className="min-w-0">
+                <h2 className="truncate text-2xl font-bold tracking-tight text-white capitalize">{data.name}</h2>
+                <p className="text-sm text-emerald-100/80">Your AI meeting teammate</p>
+              </div>
+              <Badge
+                variant="outline"
+                className="ml-auto flex items-center gap-x-1.5 rounded-full border-0 bg-white/15 px-3 py-1.5 font-semibold text-white ring-1 ring-white/25 [&>svg]:size-4"
+              >
+                <VideoIcon />
+                {data.meetingCount} {data.meetingCount === 1 ? "meeting" : "meetings"}
+              </Badge>
             </div>
-            <Badge
-              variant="outline"
-              className="flex items-center gap-x-2 [&>svg]:size-4"
-            >
-              <VideoIcon className="text-blue-700" />
-              {data.meetingCount}
-              {data.meetingCount === 1 ? "meeting" : "meetings"}
-            </Badge>
-            <div className="flex flex-col gap-y-4">
-              <p className="text-lg font-medium">Instructions</p>
-              <p className="text-neutral-800">{data.instructions}</p>
-            </div>
+          </div>
+          <div className="flex flex-col gap-y-3 px-6 py-6">
+            <p className="text-xs font-semibold tracking-[0.14em] text-emerald-700 uppercase dark:text-emerald-300">Instructions</p>
+            <p className="rounded-2xl bg-emerald-50/80 px-5 py-4 leading-relaxed whitespace-pre-wrap ring-1 ring-emerald-600/10 dark:bg-emerald-500/5">{data.instructions}</p>
           </div>
         </div>
       </div>
@@ -102,7 +104,7 @@ export const AgentIdView = ({ agentId }: Props) => {
 export const AgentIdViewLoading = () => {
   return (
     <LoadingState
-      title="loading Agent"
+      title="Loading agent"
       description="This may take a few seconds"
     />
   );
@@ -111,7 +113,7 @@ export const AgentIdViewLoading = () => {
 export const AgentIdViewError = () => {
   return (
     <ErrorState
-      title="Error Loading Agent"
+      title="Error loading agent"
       description="Something went wrong"
     />
   );

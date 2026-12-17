@@ -72,7 +72,7 @@ export const StatusFilter = () => {
   return (
     <CommandSelect
       placeholder="Status"
-      className="h-9"
+      className="h-10 shrink-0 rounded-full border-0 bg-emerald-50/80 shadow-none ring-1 ring-transparent transition-all hover:bg-emerald-50 hover:ring-emerald-500/30 dark:bg-white/5 dark:hover:bg-white/10"
       options={options}
       onSelect={(value) => setFilters({ status: value as MeetingStatus })}
       value={filters.status ?? ""}

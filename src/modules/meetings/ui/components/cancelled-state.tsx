@@ -2,11 +2,11 @@ import { EmptyState } from "@/components/empty-state";
 
 export const CancelledState = () => {
   return (
-    <div className="bg-white rounded-lg px-4 py-5 flex flex-col gap-y-8 items-center justify-center">
+    <div className="flex flex-col gap-y-5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 duration-500">
       <EmptyState
         image="/cancelled.svg"
-        title="Meeting is Cancelled"
-        description=" This Meeting was cancelled"
+        title="Meeting cancelled"
+        description="This meeting was cancelled, so there is no summary to show."
       />
     </div>
   );

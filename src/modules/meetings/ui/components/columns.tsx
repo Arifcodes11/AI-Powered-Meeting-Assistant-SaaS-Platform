@@ -24,11 +24,11 @@ const statusIconMap = {
   cancelled: CircleXIcon,
 };
 const statusColorMap = {
-  upcoming: "bg-yellow-500/20 text-yellow-800 border-yellow-800/5",
-  active: "bg-blue-500/20 text-blue-800 border-blue-800/5",
-  completed: "bg-emerald-500/20 text-emerald-800 border-emerald-800/5",
-  cancelled: "bg-rose-500/20 text-rose-800 border-rose-800/5",
-  processing: "bg-gray-300/20 text-gray-800 border-gray-800/5",
+  upcoming: "bg-amber-500/15 text-amber-800 ring-amber-600/20 dark:text-amber-300",
+  active: "bg-emerald-500/15 text-emerald-800 ring-emerald-600/25 dark:text-emerald-300",
+  completed: "bg-emerald-600 text-white ring-emerald-600 shadow-sm shadow-emerald-600/30",
+  cancelled: "bg-rose-500/15 text-rose-800 ring-rose-600/20 dark:text-rose-300",
+  processing: "bg-teal-500/15 text-teal-800 ring-teal-600/20 dark:text-teal-300",
 };
 
 export const columns: ColumnDef<MeetingGetMany[number]>[] = [
@@ -36,20 +36,21 @@ export const columns: ColumnDef<MeetingGetMany[number]>[] = [
     accessorKey: "name",
     header: "Meeting Name",
     cell: ({ row }) => (
-      <div className="flex flex-col gap-y-1">
-        <span className="font-semibold capitalize">{row.original.name}</span>
-        <div className="flex items-center gap-x-2">
+      <div className="flex items-center gap-x-3.5">
+        <GeneratedAvatar
+          variant="botttsNeutral"
+          seed={row.original.agent.name}
+          className="size-11 shrink-0 rounded-2xl ring-1 ring-emerald-900/10 transition-transform motion-safe:group-hover:scale-105"
+        />
+        <div className="flex min-w-0 flex-col gap-y-1">
+        <span className="truncate text-[15px] font-semibold capitalize">{row.original.name}</span>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <div className="flex items-center gap-x-1">
-            <CornerDownRightIcon className="size-3 text-muted-foreground" />
+            <CornerDownRightIcon className="size-3 text-emerald-600" />
             <span className="text-sm text-muted-foreground max-w-[200px] truncate capitalize">
               {row.original.agent.name}
             </span>
           </div>
-          <GeneratedAvatar
-            variant="botttsNeutral"
-            seed={row.original.agent.name}
-            className="size-4"
-          />
           <span className="text-sm text-muted-foreground">
             {row.original.startedAt
               ? format(row.original.startedAt, "MMM d")
@@ -66,6 +67,7 @@ export const columns: ColumnDef<MeetingGetMany[number]>[] = [
             </Badge>
           )}
         </div>
+        </div>
       </div>
     ),
   },
@@ -80,7 +82,7 @@ export const columns: ColumnDef<MeetingGetMany[number]>[] = [
         <Badge
           variant="outline"
           className={cn(
-            "capitalize [&>svg]:size-4 text-muted-foreground",
+            "rounded-full px-3 py-1 font-semibold capitalize ring-1 [&>svg]:size-3.5",
             statusColorMap[row.original.status as keyof typeof statusColorMap]
           )}
         >
@@ -96,13 +98,13 @@ export const columns: ColumnDef<MeetingGetMany[number]>[] = [
   },
   {
     accessorKey: "duration",
-    header: "duration",
+    header: "Duration",
     cell: ({ row }) => (
       <Badge
         variant="outline"
-        className="capitalize [&>svg]:size-4 flex items-center gap-x-2"
+        className="flex items-center gap-x-1.5 rounded-full bg-emerald-50 px-3 py-1 font-medium text-emerald-900 ring-1 ring-emerald-600/10 capitalize [&>svg]:size-3.5 dark:bg-emerald-500/10 dark:text-emerald-200"
       >
-        <ClockFadingIcon className="text-blue-700" />
+        <ClockFadingIcon className="text-emerald-600" />
         {row.original.duration
           ? formatDuration(row.original.duration)
           : "No duration"}

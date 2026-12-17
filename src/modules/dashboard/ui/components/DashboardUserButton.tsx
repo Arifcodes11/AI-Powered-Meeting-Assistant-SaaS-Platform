@@ -45,7 +45,7 @@ export const DashboardUserButton = () => {
   // Show a placeholder button if the session is pending or user data is not available
   if (isPending) {
     return (
-      <div className="rounded-lg border border-border/10 p-3 w-full flex items-center justify-between bg-white/5 hover:bg-white/10 overflow-hidden gap-x-2">
+      <div className="rounded-3xl p-3 w-full flex items-center justify-between bg-white/10 ring-1 ring-white/15 backdrop-blur hover:bg-white/15 transition-colors overflow-hidden gap-x-2 text-left">
         <div className="animate-pulse bg-white/10 h-9 w-9 rounded-full"></div>
         <div className="flex flex-col gap-0.5 text-left overflow-hidden flex-1 min-w-0">
           <div className="animate-pulse bg-white/10 h-4 w-3/4 rounded"></div>
@@ -61,7 +61,7 @@ export const DashboardUserButton = () => {
     return (
       <button 
         onClick={() => router.push('/sign-in')} 
-        className="rounded-lg border border-border/10 p-3 w-full flex items-center justify-between bg-white/5 hover:bg-white/10 overflow-hidden gap-x-2"
+        className="rounded-3xl p-3 w-full flex items-center justify-between bg-white/10 ring-1 ring-white/15 backdrop-blur hover:bg-white/15 transition-colors overflow-hidden gap-x-2 text-left"
       >
         <div className="bg-white/10 h-9 w-9 rounded-full flex items-center justify-center">
           <span className="text-xs">?</span>
@@ -78,7 +78,7 @@ export const DashboardUserButton = () => {
     return (
       <Drawer>
         <DrawerTrigger asChild>
-          <button className="rounded-lg border border-border/10 p-3 w-full flex items-center justify-between bg-white/5 hover:bg-white/10 overflow-hidden gap-x-2">
+          <button className="rounded-3xl p-3 w-full flex items-center justify-between bg-white/10 ring-1 ring-white/15 backdrop-blur hover:bg-white/15 transition-colors overflow-hidden gap-x-2 text-left">
             {data.user.image ? (
               <Avatar>
                 <AvatarImage src={data.user.image} />
@@ -88,12 +88,12 @@ export const DashboardUserButton = () => {
                 seed={data.user.name}
                 //variant="initials"
                 variant="botttsNeutral"
-                className="size-9 mr-3"
+                className="size-10 shrink-0 rounded-2xl ring-2 ring-white/25"
               />
             )}
             <div className="flex flex-col gap-0.5 text-left overflow-hidden flex-1 min-w-0">
-              <p className="text-sm truncate w-full">{data.user.name}</p>
-              <p className="text-xs truncate w-full">{data.user.email}</p>
+              <p className="text-sm font-semibold truncate w-full">{data.user.name}</p>
+              <p className="text-xs truncate w-full text-emerald-100/70">{data.user.email}</p>
             </div>
             <ChevronDownIcon className="size-4 shrink-0" />
           </button>
@@ -122,7 +122,7 @@ export const DashboardUserButton = () => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button className="rounded-lg border border-border/10 p-3 w-full flex items-center justify-between bg-white/5 hover:bg-white/10 overflow-hidden gap-x-2">
+        <button className="rounded-3xl p-3 w-full flex items-center justify-between bg-white/10 ring-1 ring-white/15 backdrop-blur hover:bg-white/15 transition-colors overflow-hidden gap-x-2 text-left">
           {data.user.image ? (
             <Avatar>
               <AvatarImage src={data.user.image} />
@@ -132,12 +132,12 @@ export const DashboardUserButton = () => {
               seed={data.user.name}
               //variant="initials"
               variant="botttsNeutral"
-              className="size-9 mr-3"
+              className="size-10 shrink-0 rounded-2xl ring-2 ring-white/25"
             />
           )}
           <div className="flex flex-col gap-0.5 text-left overflow-hidden flex-1 min-w-0">
-            <p className="text-sm truncate w-full">{data.user.name}</p>
-            <p className="text-xs truncate w-full">{data.user.email}</p>
+            <p className="text-sm font-semibold truncate w-full">{data.user.name}</p>
+            <p className="text-xs truncate w-full text-emerald-100/70">{data.user.email}</p>
           </div>
           <ChevronDownIcon className="size-4 shrink-0" />
         </button>

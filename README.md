@@ -1,4 +1,4 @@
-# 🤖 Minvara — AI-Powered Meeting Assistant SaaS Platform
+# 🤖 Meetzo — AI-Powered Meeting Assistant SaaS Platform
 
 An **AI-first SaaS platform** for real-time video meetings with custom AI
 agents, transcripts, recordings, summaries, and post-meeting Q&A.

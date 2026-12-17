@@ -13,7 +13,7 @@ export const Logo = ({ size = 36, tone = "dark", className, textClassName }: Log
   <span className={cn("inline-flex items-center gap-2.5", className)}>
     <Image
       src="/logo.svg"
-      alt="Minvara logo"
+      alt="Meetzo logo"
       width={size}
       height={size}
       className="shrink-0 drop-shadow-sm"
@@ -26,7 +26,7 @@ export const Logo = ({ size = 36, tone = "dark", className, textClassName }: Log
         textClassName
       )}
     >
-      Min<span className={tone === "light" ? "text-green-300" : "text-green-600"}>vara</span>
+      Meet<span className={tone === "light" ? "text-green-300" : "text-green-600"}>zo</span>
     </span>
   </span>
 );

@@ -69,7 +69,7 @@ export const MeetingIdView = ({ meetingId }: Props) => {
         onOpenChange={(open) => setUpdateMeetingDialogOpen(open)}
         initialValues={data}
       />
-      <div className="flex-1 py-4 px-4 md:px-8 flex flex-col gap-y-4">
+      <div className="flex flex-1 flex-col gap-y-4 px-4 pt-6 pb-6 md:px-8 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 duration-500">
         <MeetingIdViewHeader
           meetingId={meetingId}
           meetingName={data.name}
@@ -92,7 +92,7 @@ export const MeetingIdView = ({ meetingId }: Props) => {
 export const MeetingIdViewLoading = () => {
   return (
     <LoadingState
-      title="Loading Meeting"
+      title="Loading meeting"
       description="This may take a few seconds"
     />
   );
@@ -101,7 +101,7 @@ export const MeetingIdViewLoading = () => {
 export const MeetingIdViewError = () => {
   return (
     <ErrorState
-      title="Error Loading Meeting"
+      title="Error loading meeting"
       description="Please try again later"
     />
   );
