@@ -57,7 +57,7 @@ const steps = [
   },
   {
     title: "Start the meeting",
-    text: "Jump on a video call with your agent. Meet.AI records and transcribes as you talk.",
+    text: "Jump on a video call with your agent. Minvara records and transcribes as you talk.",
   },
   {
     title: "Get the summary",
@@ -86,19 +86,22 @@ function ProductPreview() {
         className="absolute -inset-6 rounded-[2rem] bg-gradient-to-tr from-green-200/70 via-emerald-100/50 to-transparent blur-2xl"
       />
       <div className="relative overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-green-900/10">
-        {/* window chrome */}
-        <div className="flex items-center gap-2 border-b border-green-100 bg-green-50/70 px-5 py-3">
-          <span className="size-3 rounded-full bg-green-300" />
-          <span className="size-3 rounded-full bg-green-400" />
-          <span className="size-3 rounded-full bg-green-600" />
-          <span className="ml-3 flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-medium text-green-900 ring-1 ring-green-100">
-            <span className="relative flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-green-400 opacity-75" />
-              <span className="relative inline-flex size-2 rounded-full bg-green-600" />
-            </span>
-            Live · Product Sync
+        {/* meeting header */}
+        <div className="flex items-center gap-3 border-b border-green-100 bg-white px-5 py-3">
+          <span className="flex size-9 items-center justify-center rounded-xl bg-green-600 text-white shadow-sm shadow-green-600/30">
+            <VideoIcon className="size-4.5" />
           </span>
-          <span className="ml-auto hidden text-xs text-muted-foreground sm:block">00:24:16</span>
+          <span className="text-left leading-tight">
+            <span className="block text-sm font-semibold text-green-950">Product Sync</span>
+            <span className="block text-xs text-muted-foreground">4 participants · AI agent listening</span>
+          </span>
+          <span className="ml-auto flex items-center gap-2 rounded-lg bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-600 ring-1 ring-red-100">
+            <span className="relative flex size-2">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-red-400 opacity-75" />
+              <span className="relative inline-flex size-2 rounded-full bg-red-500" />
+            </span>
+            REC 00:24:16
+          </span>
         </div>
         <div className="grid gap-0 md:grid-cols-[1.6fr_1fr]">
           {/* video tiles */}
@@ -178,7 +181,7 @@ export default function LandingPage() {
       {/* Nav */}
       <header className="sticky top-0 z-50 border-b border-green-100/80 bg-white/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" aria-label="Meet.AI home">
+          <Link href="/" aria-label="Minvara home">
             <Logo size={36} />
           </Link>
           <nav className="hidden items-center gap-8 text-sm font-medium text-green-950/80 md:flex">
@@ -223,7 +226,7 @@ export default function LandingPage() {
               don&apos;t have to
             </h1>
             <p className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 mx-auto mt-5 max-w-2xl text-base text-pretty text-muted-foreground duration-700 sm:text-lg">
-              Meet.AI joins your video calls with custom AI agents, transcribes every word, and
+              Minvara joins your video calls with custom AI agents, transcribes every word, and
               turns each meeting into a smart summary you can search and chat with later.
             </p>
             <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 mt-8 flex flex-col items-center justify-center gap-3 duration-700 sm:flex-row">
@@ -258,7 +261,7 @@ export default function LandingPage() {
               Everything after &ldquo;hello&rdquo;, handled
             </h2>
             <p className="mt-3 text-muted-foreground">
-              From the first word to the final action item, Meet.AI keeps the record for you.
+              From the first word to the final action item, Minvara keeps the record for you.
             </p>
           </div>
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -316,7 +319,7 @@ export default function LandingPage() {
                 Your next meeting could summarise itself
               </h2>
               <p className="mx-auto mt-3 max-w-xl text-green-100/85">
-                Create your free account, add an AI agent, and let Meet.AI take the notes from
+                Create your free account, add an AI agent, and let Minvara take the notes from
                 here.
               </p>
               <Button

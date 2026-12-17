@@ -45,7 +45,7 @@
 
 :root {
   --radius: 0.75rem;
-  /* Meet.AI green + white theme */
+  /* Minvara green + white theme */
   --background: oklch(1 0 0);
   --foreground: oklch(0.23 0.035 155);
   --card: oklch(1 0 0);

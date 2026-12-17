@@ -101,7 +101,7 @@ export const SignInView = () => {
                       Welcome back
                     </h1>
                     <p className="text-sm text-muted-foreground">
-                      Sign in to your Meet.AI account to continue.
+                      Sign in to your Minvara account to continue.
                     </p>
                   </div>
                   <div className="grid gap-2">

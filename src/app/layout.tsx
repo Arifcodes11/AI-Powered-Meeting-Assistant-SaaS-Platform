@@ -10,7 +10,7 @@ const inter = Inter({
   subsets: ["latin"],
 });
 export const metadata: Metadata = {
-  title: "Meet.AI — AI Meeting Assistant",
+  title: "Minvara — AI Meeting Assistant",
   description:
     "AI-powered video meetings with custom agents, live transcripts, recordings, smart summaries and post-meeting Q&A powered by Gemini.",
   icons: {

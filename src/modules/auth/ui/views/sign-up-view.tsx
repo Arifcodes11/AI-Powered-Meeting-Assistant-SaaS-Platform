@@ -101,7 +101,7 @@ export const SignUpView = () => {
         <CardContent className="grid p-0 lg:grid-cols-2">
           <AuthBranding
             headline="Your next meeting could summarise itself."
-            subcopy="Create a free account, add an AI agent, and let Meet.AI handle the transcripts, summaries and follow-ups."
+            subcopy="Create a free account, add an AI agent, and let Minvara handle the transcripts, summaries and follow-ups."
           />
           <div className="flex items-center bg-white p-6 sm:p-10">
             <Form {...form}>
@@ -116,7 +116,7 @@ export const SignUpView = () => {
                       Let&apos;s get started
                     </h1>
                     <p className="text-sm text-muted-foreground">
-                      Create your free Meet.AI account.
+                      Create your free Minvara account.
                     </p>
                   </div>
                   <div className="grid gap-2">

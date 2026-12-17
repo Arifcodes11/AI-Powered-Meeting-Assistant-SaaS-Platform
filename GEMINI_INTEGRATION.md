@@ -1,8 +1,8 @@
-# Gemini API Integration in MeetAI
+# Gemini API Integration in Minvara
 
 ## Overview
 
-Gemini powers all **text** AI in MeetAI on Google's free tier, so meeting
+Gemini powers all **text** AI in Minvara on Google's free tier, so meeting
 summaries and post-meeting Q&A work at zero cost. The one feature Gemini
 cannot cover is the **live voice agent** that joins a call and speaks: that
 runs on OpenAI Realtime through Stream and needs a paid `OPENAI_API_KEY`.
