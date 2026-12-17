@@ -38,7 +38,7 @@ tiers** (no card) — the only paid piece is the optional live voice agent.
 ## 📖 How to use
 
 Full step-by-step guide (with demo login, tips and FAQ):
-**[/how-to-use](https://meetai-kohl.vercel.app/how-to-use)**
+**[/how-to-use](https://meetzo.vercel.app/how-to-use)**
 
 Quick version:
 
