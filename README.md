@@ -1,57 +1,70 @@
-# 🤖 Meetzo — AI-Powered Meeting Assistant SaaS Platform
+<div align="center">
 
-An **AI-first SaaS platform** for real-time video meetings with custom AI
-agents, transcripts, recordings, summaries, and post-meeting Q&A.
-Built with **Next.js 15, React 19, Tailwind v4, shadcn/ui, Stream, Inngest,
-Better Auth, Drizzle + Neon Postgres**, and deployable end-to-end on **free
-tiers** (no card) — the only paid piece is the optional live voice agent.
+<img src="public/logo.svg" alt="Meetzo logo" width="72" />
 
-🌐 **Live:** [meetzo.vercel.app](https://meetzo.vercel.app) ·
-📖 **Guide:** [meetzo.vercel.app/how-to-use](https://meetzo.vercel.app/how-to-use) ·
-🔑 **Demo:** `demo@meetai.app` / `Demo@12345`
+# Meetzo
 
-<p align="center">
-  <img src="docs/screenshots/landing.jpg" alt="Meetzo landing page — Meetings that remember everything" width="640" />
-</p>
+### AI-powered meeting assistant — meetings that remember everything
+
+Video calls with custom AI agents, automatic transcripts and recordings,
+and Gemini-powered summaries, action items and follow-ups after every call.
+
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-meetzo.vercel.app-059669?style=for-the-badge)](https://meetzo.vercel.app)
+[![How to Use](https://img.shields.io/badge/Guide-How%20to%20Use-0d4a34?style=for-the-badge)](https://meetzo.vercel.app/how-to-use)
+[![Next.js](https://img.shields.io/badge/Next.js-15-black?style=for-the-badge&logo=next.js)](https://nextjs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+
+| 🌐 Live app | 📖 Guide | 🔑 Demo login |
+| :---: | :---: | :---: |
+| [meetzo.vercel.app](https://meetzo.vercel.app) | [/how-to-use](https://meetzo.vercel.app/how-to-use) | `demo@meetai.app` / `Demo@12345` |
+
+</div>
+
+---
 
 ## 📸 Screenshots
 
-| Meetings workspace | AI agents |
-| --- | --- |
-| <img src="docs/screenshots/meetings.jpg" alt="Meetzo meetings workspace with deep-green sidebar and mint canvas" width="320" /> | <img src="docs/screenshots/agents.jpg" alt="Meetzo AI agents workspace" width="320" /> |
-
-<p align="center">
-  <img src="docs/screenshots/how-to-use.jpg" alt="Meetzo how-to-use guide with step-by-step instructions" width="520" />
-</p>
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/landing.jpg" alt="Meetzo landing page" width="380" /><br />
+      <sub><b>Landing</b> — product overview &amp; sign-up</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/meetings.jpg" alt="Meetzo meetings workspace" width="380" /><br />
+      <sub><b>Meetings</b> — workspace, status &amp; search</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/agents.jpg" alt="Meetzo AI agents workspace" width="380" /><br />
+      <sub><b>AI Agents</b> — templates &amp; custom instructions</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/how-to-use.jpg" alt="Meetzo how-to-use guide" width="380" /><br />
+      <sub><b>How to Use</b> — step-by-step guide &amp; FAQ</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
 ## ✨ Features
 
-- 📞 Real-time video meetings (Stream Video) with lobby, recording and
-  auto-transcription
-- 🧠 Custom AI agents with your own instructions per meeting, plus one-click
-  templates (Interviewer, Sales Coach, Standup Host, Tutor, Brainstorm
-  Partner)
-- 🔊 Optional live AI voice agent that joins the call and speaks
-  (OpenAI Realtime via Stream — paid, see "AI providers" below)
-- 📝 Automatic meeting summaries from the transcript (free Gemini key)
-- ✅ AI-extracted action items (owner + due date, tick them off), decisions
-  log, and a ready-to-copy follow-up email after every meeting
-- 💬 Post-meeting chat Q&A about the meeting (Stream Chat + Gemini/OpenAI)
-- 📂 Meeting history with status tracking (upcoming / active / processing /
-  completed / cancelled)
-- 🔍 Transcript search and video playback with synced transcript
-- 📊 Talk-time analytics per speaker, one-click Markdown meeting report
-  export, and copy-summary
-- ✉️ Copy-invite and add-to-calendar (.ics) for upcoming meetings; meeting
-  search matches summaries too
-- 🔐 Email/password auth with Better Auth, plus optional GitHub/Google
-  social sign-in
-- 💳 Optional Polar subscriptions with free-plan limits (3 agents /
-  3 meetings) — the app runs free-plan-only when billing is not configured
-- ⚙️ Inngest background jobs for transcript processing and summarization
-- 📱 Mobile-responsive UI with Tailwind v4 + shadcn/ui
+| | Feature |
+| :---: | --- |
+| 📞 | **Video meetings** — Stream Video with lobby, 1080p recording, live captions & auto-transcription |
+| 🧠 | **Custom AI agents** — your instructions per meeting + templates: Interviewer, Sales Coach, Standup Host, Tutor, Brainstorm Partner |
+| 📝 | **AI summaries** — generated from the transcript with a free Gemini key |
+| ✅ | **Action items & decisions** — owner + due date, tick them off; ready-to-copy follow-up email |
+| 💬 | **Ask AI** — post-meeting chat Q&A about what was discussed |
+| 📊 | **Talk-time analytics** — per-speaker bars, Markdown report export, copy summary |
+| ✉️ | **Invites** — copy-invite link & add-to-calendar (.ics); search matches summaries |
+| 🔍 | **Transcript search** — find any moment, watch the recording |
+| 🔐 | **Auth** — Better Auth email/password + optional GitHub/Google sign-in |
+| ⚙️ | **Background processing** — Inngest jobs for transcript → summary pipeline |
+| 💳 | **Optional billing** — Polar subscriptions with free-plan limits (3 agents / 3 meetings) |
+| 🔊 | **Live voice agent** *(optional, paid)* — OpenAI Realtime agent that speaks in the call |
 
 ## 📖 How to use
 
