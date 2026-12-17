@@ -24,6 +24,10 @@ tiers** (no card) — the only paid piece is the optional live voice agent.
 - 📂 Meeting history with status tracking (upcoming / active / processing /
   completed / cancelled)
 - 🔍 Transcript search and video playback with synced transcript
+- 📊 Talk-time analytics per speaker, one-click Markdown meeting report
+  export, and copy-summary
+- ✉️ Copy-invite and add-to-calendar (.ics) for upcoming meetings; meeting
+  search matches summaries too
 - 🔐 Email/password auth with Better Auth, plus optional GitHub/Google
   social sign-in
 - 💳 Optional Polar subscriptions with free-plan limits (3 agents /

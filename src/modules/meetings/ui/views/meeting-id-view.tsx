@@ -83,6 +83,8 @@ export const MeetingIdView = ({ meetingId }: Props) => {
         {isUpcoming && (
           <UpcomingState
             meetingId={meetingId}
+            meetingName={data.name}
+            agentName={data.agent.name}
           />
         )}
       </div>

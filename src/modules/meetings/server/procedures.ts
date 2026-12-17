@@ -7,6 +7,7 @@ import {
   eq,
   getTableColumns,
   ilike,
+  or,
   sql,
   inArray,
 } from "drizzle-orm";
@@ -371,7 +372,12 @@ export const meetingsRouter = createTRPCRouter({
         .where(
           and(
             eq(meetings.userId, ctx.auth.user.id),
-            search ? ilike(meetings.name, `%${search}%`) : undefined,
+            search
+              ? or(
+                  ilike(meetings.name, `%${search}%`),
+                  ilike(meetings.summary, `%${search}%`)
+                )
+              : undefined,
             status ? eq(meetings.status, status) : undefined,
             agentId ? eq(meetings.agentId, agentId) : undefined
           )
@@ -387,7 +393,12 @@ export const meetingsRouter = createTRPCRouter({
         .where(
           and(
             eq(meetings.userId, ctx.auth.user.id),
-            search ? ilike(meetings.name, `%${search}%`) : undefined,
+            search
+              ? or(
+                  ilike(meetings.name, `%${search}%`),
+                  ilike(meetings.summary, `%${search}%`)
+                )
+              : undefined,
             status ? eq(meetings.status, status) : undefined,
             agentId ? eq(meetings.agentId, agentId) : undefined
           )
