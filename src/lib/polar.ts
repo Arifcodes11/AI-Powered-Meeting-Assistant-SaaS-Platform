@@ -1,6 +1,15 @@
-import {Polar} from "@polar-sh/sdk";
+import { Polar } from "@polar-sh/sdk";
 
-// Create a mock Polar client when no access token is provided
+/**
+ * Polar billing is OPTIONAL. Without POLAR_ACCESS_TOKEN the app runs on the
+ * free plan only: the Better Auth Polar plugin is not registered (see
+ * src/lib/auth.ts) and this mock client reports "no subscription, no
+ * products" so premium checks and the upgrade page degrade gracefully.
+ *
+ * POLAR_SERVER selects the Polar environment: "sandbox" (default, free test
+ * mode - https://sandbox.polar.sh) or "production" (https://polar.sh).
+ * The access token must come from the matching environment.
+ */
 const createMockPolarClient = () => {
   return {
     customers: {
@@ -13,10 +22,13 @@ const createMockPolarClient = () => {
   };
 };
 
-// Use real client if token exists, otherwise use mock client
+export const isPolarConfigured = (): boolean =>
+  Boolean(process.env.POLAR_ACCESS_TOKEN);
+
 export const polarClient = process.env.POLAR_ACCESS_TOKEN
-  ? new Polar ({
+  ? new Polar({
       accessToken: process.env.POLAR_ACCESS_TOKEN,
-      server: "sandbox",
+      server:
+        process.env.POLAR_SERVER === "production" ? "production" : "sandbox",
     })
-  : createMockPolarClient() as unknown as Polar;
+  : (createMockPolarClient() as unknown as Polar);

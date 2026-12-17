@@ -1,19 +1,13 @@
-import { db } from "@/db";
-import { TextMessage } from "@inngest/agent-kit";
-import { agents, meetings, user } from "@/db/schema";
-import { inngest } from "@/inngest/client";
-import { StreamTranscriptItem } from "@/modules/meetings/types";
 import { eq, inArray } from "drizzle-orm";
 import JSONL from "jsonl-parse-stringify";
-// Temporarily disabled Gemini API integration to allow agent creation without API key
-// import { createGeminiAgent } from "@/lib/gemini-agent";
+import { db } from "@/db";
+import { agents, meetings, user } from "@/db/schema";
+import { inngest } from "@/inngest/client";
+import { generateAiText } from "@/lib/ai-text";
+import type { StreamTranscriptItem } from "@/modules/meetings/types";
 
-// Commented out to allow agent creation without requiring Gemini API
-/*
-const summarizer = createGeminiAgent({
-  name: "summarizer",
-  system: `
-  You are an expert summarizer. You write readable, concise, simple content. You are given a transcript of a meeting and you need to summarize it.
+const SUMMARIZER_SYSTEM_PROMPT = `
+You are an expert summarizer. You write readable, concise, simple content. You are given a transcript of a meeting and you need to summarize it.
 
 Use the following markdown structure for every output:
 
@@ -32,62 +26,66 @@ Example:
 #### Next Section
 - Feature X automatically does Y
 - Mention of integration with Z
-  `.trim(),
-});
-*/
+`.trim();
 
-// Simple mock summarizer object to replace the Gemini-based one
-const summarizer = {
-  // Using empty parameter list since we don't need the parameter
-  run: async () => {
-    return {
-      output: [
-        {
-          type: "text",
-          content: "Meeting summary functionality is disabled as Gemini API integration has been temporarily removed.",
-        },
-      ],
-    };
-  },
-};
+const NO_AI_SUMMARY =
+  "### Overview\n" +
+  "AI summaries are not configured on this deployment yet. Set " +
+  "GEMINI_API_KEY (free from Google AI Studio) or OPENAI_API_KEY and " +
+  "re-run processing to generate a summary. The full transcript is " +
+  "available below.";
+
+/**
+ * Post-meeting processing: fetch the Stream transcript, resolve speaker
+ * names, generate the summary and mark the meeting completed.
+ *
+ * Summarization is TEXT AI: a free GEMINI_API_KEY covers it fully, with
+ * OPENAI_API_KEY as fallback (see src/lib/ai-text.ts). With neither key the
+ * meeting still completes with an explanatory placeholder instead of being
+ * stuck in "processing" forever. Only the live voice agent needs paid
+ * OpenAI (Realtime via Stream) - see src/app/api/webhook/route.ts.
+ */
 export const meetingsProcessing = inngest.createFunction(
   { id: "meetings/processing" },
   { event: "meetings/processing" },
   async ({ event, step }) => {
     const response = await step.run("fetch-transcript", async () => {
-      return fetch(event.data.transcriptUrl).then((res) => res.text());
+      const res = await fetch(event.data.transcriptUrl);
+      if (!res.ok) {
+        throw new Error(
+          `Failed to fetch transcript: ${res.status} ${res.statusText}`
+        );
+      }
+      return res.text();
     });
 
     const transcript = await step.run("parse-transcript", async () => {
       return JSONL.parse<StreamTranscriptItem>(response);
     });
 
-    // Commented out since we're not using the transcript in the mock summarizer
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const transcriptWithSpeakers = await step.run("add-speakers", async () => {
       const speakerIds = [
         ...new Set(transcript.map((item) => item.speaker_id)),
       ];
 
+      // inArray() with an empty list generates invalid SQL; an empty
+      // transcript (nobody spoke) must not fail the whole function.
+      if (speakerIds.length === 0) {
+        return transcript.map((item) => ({
+          ...item,
+          user: { name: "unknown" },
+        }));
+      }
+
       const userSpeakers = await db
         .select()
         .from(user)
-        .where(inArray(user.id, speakerIds))
-        .then((users) =>
-          users.map((user) => ({
-            ...user,
-          }))
-        );
+        .where(inArray(user.id, speakerIds));
 
       const agentSpeakers = await db
         .select()
         .from(agents)
-        .where(inArray(agents.id, speakerIds))
-        .then((agents) =>
-          agents.map((agent) => ({
-            ...agent,
-          }))
-        );
+        .where(inArray(agents.id, speakerIds));
 
       const speakers = [...userSpeakers, ...agentSpeakers];
 
@@ -95,32 +93,47 @@ export const meetingsProcessing = inngest.createFunction(
         const speaker = speakers.find(
           (speaker) => speaker.id === item.speaker_id
         );
-        if (!speaker) {
-          return {
-            ...item,
-            user: {
-              name: "unknown",
-            },
-          };
-        }
         return {
           ...item,
           user: {
-            name: speaker.name,
+            name: speaker?.name ?? "unknown",
           },
         };
       });
     });
-    // We're not using transcriptWithSpeakers with the mock summarizer
 
-    // Modified to match the new summarizer function signature that takes no arguments
-    const { output } = await summarizer.run();
+    const summary = await step.run("summarize", async () => {
+      if (transcriptWithSpeakers.length === 0) {
+        return "### Overview\nNo speech was transcribed for this meeting, so there is nothing to summarize.";
+      }
+      try {
+        const text = await generateAiText({
+          system: SUMMARIZER_SYSTEM_PROMPT,
+          messages: [
+            {
+              role: "user",
+              content: JSON.stringify(transcriptWithSpeakers),
+            },
+          ],
+        });
+        return text ?? NO_AI_SUMMARY;
+      } catch (error) {
+        // Complete the meeting with a clear placeholder rather than leaving
+        // it stuck in "processing" when the AI provider errors.
+        console.error("Error generating meeting summary:", error);
+        return (
+          "### Overview\n" +
+          "Summary generation failed (the AI provider returned an error). " +
+          "The full transcript is available below."
+        );
+      }
+    });
 
     await step.run("save-summary", async () => {
       await db
         .update(meetings)
         .set({
-          summary: (output[0] as TextMessage).content as string,
+          summary,
           status: "completed",
         })
         .where(eq(meetings.id, event.data.meetingId));

@@ -28,16 +28,20 @@ export const UpgradeView = () => {
           </span>{" "}
           plan
         </h5>
+        {products.length === 0 && (
+          <p className="text-muted-foreground">
+            Paid plans are not configured on this deployment yet. You are on
+            the Free plan with full access to the free limits.
+          </p>
+        )}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {products.map((product) => {
             const isCurrentProduct = currentSubscription?.id === product.id;
-            const isPremium = "Upgrade";
+            const isPremium = Boolean(currentSubscription);
 
-            let buttonText = isCurrentProduct
-              ? "Manage"
-              : "> authClient.checkout({ products: [product] });";
-
-            let onClick = () => {};
+            let buttonText = "Upgrade";
+            let onClick = () =>
+              authClient.checkout({ products: [product.id] });
 
             if (isCurrentProduct) {
               buttonText = "Manage";

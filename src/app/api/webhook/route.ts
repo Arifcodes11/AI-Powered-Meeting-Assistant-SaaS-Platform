@@ -1,8 +1,6 @@
 import { and, eq, not } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
-// Commented out unused import
-// import { ChatCompletionMessageParam } from "openai/resources/index.mjs";
-import {
+import type {
   MessageNewEvent,
   CallEndedEvent,
   CallTranscriptionReadyEvent,
@@ -12,23 +10,52 @@ import {
 } from "@stream-io/node-sdk";
 import { db } from "@/db";
 import { agents, meetings } from "@/db/schema";
-import { streamVideo } from "@/lib/stream-video";
+import { getStreamVideo, isStreamVideoConfigured } from "@/lib/stream-video";
+import { getStreamChat, isStreamChatConfigured } from "@/lib/stream-chat";
+import { generateAiText } from "@/lib/ai-text";
 import { inngest } from "@/inngest/client";
 import { generateAvatarUri } from "@/lib/avatar";
-import { streamChat } from "@/lib/stream-chat";
-// Commented out Gemini imports to allow agent creation without API key
-// import { geminiChat } from "@/lib/gemini-chat";
-// Note: geminiStream is imported but not used in the current implementation
-// import { geminiStream } from "@/lib/gemini-stream";
 
-// Note: We're not using the mock OpenAI client currently as Stream Video doesn't support custom clients
-// const openaiClient = geminiStream.createMockOpenAIClient();
-
-function verifySignatureWithSDK(body: string, signature: string): boolean {
-  return streamVideo.verifyWebhook(body, signature);
+/**
+ * Stream webhook receiver. Point BOTH Stream apps at this URL:
+ *   Stream Video app  ->  https://<your-domain>/api/webhook
+ *   Stream Chat app   ->  https://<your-domain>/api/webhook
+ * (Video events drive the call lifecycle; Chat `message.new` events drive
+ * the post-meeting Q&A agent. If you use one Stream app for both products,
+ * the two key pairs are simply the same values.)
+ *
+ * Every request is authenticated before any handling: the `x-api-key`
+ * header must match a configured Stream app key AND the `x-signature`
+ * header must verify against that app's secret. Video and Chat may be
+ * separate Stream apps with different secrets, so the signature is checked
+ * against each configured secret.
+ */
+function verifySignature(body: string, signature: string): boolean {
+  if (isStreamVideoConfigured()) {
+    try {
+      if (getStreamVideo().verifyWebhook(body, signature)) return true;
+    } catch {
+      // fall through to the Chat secret
+    }
+  }
+  if (isStreamChatConfigured()) {
+    try {
+      if (getStreamChat().verifyWebhook(body, signature)) return true;
+    } catch {
+      // invalid signature
+    }
+  }
+  return false;
 }
 
 export async function POST(req: NextRequest) {
+  if (!isStreamVideoConfigured() && !isStreamChatConfigured()) {
+    return NextResponse.json(
+      { error: "Stream is not configured on this deployment" },
+      { status: 503 }
+    );
+  }
+
   const signature = req.headers.get("x-signature");
   const apiKey = req.headers.get("x-api-key");
 
@@ -38,22 +65,32 @@ export async function POST(req: NextRequest) {
       { status: 400 }
     );
   }
+
+  const knownApiKeys = [
+    process.env.NEXT_PUBLIC_STREAM_VIDEO_API_KEY,
+    process.env.NEXT_PUBLIC_STREAM_CHAT_API_KEY,
+  ].filter(Boolean);
+  if (!knownApiKeys.includes(apiKey)) {
+    return NextResponse.json({ error: "Unknown API key" }, { status: 401 });
+  }
+
   const body = await req.text();
 
-  if (!verifySignatureWithSDK(body, signature)) {
+  if (!verifySignature(body, signature)) {
     return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
   }
-  let payload: unknown;
+
+  let payload: Record<string, unknown>;
   try {
     payload = JSON.parse(body) as Record<string, unknown>;
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const eventType = (payload as Record<string, unknown>)?.type;
+  const eventType = payload?.type;
 
   if (eventType === "call.session_started") {
-    const event = payload as CallSessionStartedEvent;
+    const event = payload as unknown as CallSessionStartedEvent;
     const meetingId = event.call.custom?.meetingId;
 
     if (!meetingId) {
@@ -93,16 +130,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Agent not found" }, { status: 404 });
     }
 
-    // Re-enable agent joining functionality
+    const streamVideo = getStreamVideo();
     const call = streamVideo.video.call("default", meetingId);
-    
+
     try {
-      // Check if we have a valid API key for OpenAI integration
-      if (process.env.OPENAI_API_KEY) {
-        // Generate token for the agent - not needed for connectOpenAi
-        
-        // First ensure the agent user exists in Stream
-        await streamVideo.upsertUsers([{
+      await streamVideo.upsertUsers([
+        {
           id: existingAgent.id,
           name: existingAgent.name,
           role: "user",
@@ -110,46 +143,56 @@ export async function POST(req: NextRequest) {
             seed: existingAgent.name,
             variant: "botttsNeutral",
           }),
-        }]);
-        
-        // Connect the agent to the call with OpenAI integration
+        },
+      ]);
+
+      if (process.env.OPENAI_API_KEY) {
+        // The live voice agent uses OpenAI Realtime through Stream. This is
+        // the one feature a free Gemini key cannot cover: without a paid
+        // OpenAI key the call, recording, transcript, summary and Q&A still
+        // work, but no AI voice joins the call.
         const realtimeClient = await streamVideo.video.connectOpenAi({
           call,
           openAiApiKey: process.env.OPENAI_API_KEY,
           agentUserId: existingAgent.id,
         });
-        
         realtimeClient.updateSession({
           instructions: existingAgent.instructions,
         });
       } else {
-        console.log("No OpenAI API key found, agent will join without AI capabilities");
-        // Just add the agent to the call participants without AI capabilities
-        await streamVideo.upsertUsers([{
-          id: existingAgent.id,
-          name: existingAgent.name,
-          role: "user",
-          image: generateAvatarUri({
-            seed: existingAgent.name,
-            variant: "botttsNeutral",
-          }),
-        }]);
+        console.log(
+          "OPENAI_API_KEY not set: meeting runs without the live voice agent."
+        );
       }
     } catch (error) {
       console.error("Error connecting agent to meeting:", error);
-      // Continue with the meeting even if agent connection fails
+      // Continue with the meeting even if agent connection fails.
     }
   } else if (eventType === "call.session_participant_left") {
-    const event = payload as CallSessionParticipantLeftEvent;
+    const event = payload as unknown as CallSessionParticipantLeftEvent;
     const meetingId = event.call_cid.split(":")[1];
 
     if (!meetingId) {
       return NextResponse.json({ error: "Missing meetingId" }, { status: 400 });
     }
-    const call = streamVideo.video.call("default", meetingId);
-    await call.end();
+
+    // Only end the call when the human leaves. If the AI agent disconnects
+    // (or the meeting is already finished), leave the call alone.
+    const [existingMeeting] = await db
+      .select()
+      .from(meetings)
+      .where(eq(meetings.id, meetingId));
+    const leavingUserId = event.participant?.user?.id;
+    if (
+      existingMeeting &&
+      existingMeeting.status === "active" &&
+      leavingUserId !== existingMeeting.agentId
+    ) {
+      const call = getStreamVideo().video.call("default", meetingId);
+      await call.end();
+    }
   } else if (eventType === "call.session_ended") {
-    const event = payload as CallEndedEvent;
+    const event = payload as unknown as CallEndedEvent;
     const meetingId = event.call.custom?.meetingId;
 
     if (!meetingId) {
@@ -163,7 +206,7 @@ export async function POST(req: NextRequest) {
       })
       .where(and(eq(meetings.id, meetingId), eq(meetings.status, "active")));
   } else if (eventType === "call.transcription_ready") {
-    const event = payload as CallTranscriptionReadyEvent;
+    const event = payload as unknown as CallTranscriptionReadyEvent;
     const meetingId = event.call_cid.split(":")[1]; // call_cid:<id>
 
     const [updatedMeeting] = await db
@@ -184,17 +227,19 @@ export async function POST(req: NextRequest) {
       },
     });
   } else if (eventType === "call.recording_ready") {
-    const event = payload as CallRecordingReadyEvent;
+    const event = payload as unknown as CallRecordingReadyEvent;
     const meetingId = event.call_cid.split(":")[1]; // call_cid:<id>
 
+    // BUG FIX: this used to write the recording URL into transcriptUrl,
+    // clobbering the transcript. The schema has a dedicated column.
     await db
       .update(meetings)
       .set({
-        transcriptUrl: event.call_recording.url,
+        recordingUrl: event.call_recording.url,
       })
       .where(eq(meetings.id, meetingId));
   } else if (eventType === "message.new") {
-    const event = payload as MessageNewEvent;
+    const event = payload as unknown as MessageNewEvent;
 
     const userId = event.user?.id;
     const channelId = event.channel_id;
@@ -224,80 +269,74 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Agent not found" }, { status: 404 });
     }
 
+    // Ignore the agent's own messages to avoid reply loops.
     if (userId !== existingAgent.id) {
-      // Commented out to fix unused variable error
-      /* const instructions = `
-      You are an AI assistant helping the user revisit a recently completed meeting.
-      Below is a summary of the meeting, generated from the transcript:
-      
-      ${existingMeeting.summary}
-      
-      The following are your original instructions from the live meeting assistant. Please continue to follow these behavioral guidelines as you assist the user:
-      
-      ${existingAgent.instructions}
-      
-      The user may ask questions about the meeting, request clarifications, or ask for follow-up actions.
-      Always base your responses on the meeting summary above.
-      
-      You also have access to the recent conversation history between you and the user. Use the context of previous messages to provide relevant, coherent, and helpful responses. If the user's question refers to something discussed earlier, make sure to take that into account and maintain continuity in the conversation.
-      
-      If the summary does not contain enough information to answer a question, politely let the user know.
-      
-      Be concise, helpful, and focus on providing accurate information from the meeting and the ongoing conversation.
-      `;
-      */
-
+      const streamChat = getStreamChat();
       const channel = streamChat.channel("messaging", channelId);
       await channel.watch();
 
-      // Commented out to fix unused variable error
-      /* const previousMessages = channel.state.messages
+      const instructions = `
+You are an AI assistant helping the user revisit a recently completed meeting.
+Below is a summary of the meeting, generated from the transcript:
+
+${existingMeeting.summary ?? "(no summary available)"}
+
+The following are your original instructions from the live meeting assistant. Please continue to follow these behavioral guidelines as you assist the user:
+
+${existingAgent.instructions}
+
+The user may ask questions about the meeting, request clarifications, or ask for follow-up actions.
+Always base your responses on the meeting summary above.
+
+You also have access to the recent conversation history between you and the user. Use the context of previous messages to provide relevant, coherent, and helpful responses. If the user's question refers to something discussed earlier, make sure to take that into account and maintain continuity in the conversation.
+
+If the summary does not contain enough information to answer a question, politely let the user know.
+
+Be concise, helpful, and focus on providing accurate information from the meeting and the ongoing conversation.
+      `.trim();
+
+      const previousMessages = channel.state.messages
         .slice(-5)
         .filter((msg) => msg.text && msg.text.trim() !== "")
-        .map<ChatCompletionMessageParam>((message) => ({
-          role: message.user?.id === existingAgent.id ? "assistant" : "user",
+        .map((message) => ({
+          role:
+            message.user?.id === existingAgent.id
+              ? ("assistant" as const)
+              : ("user" as const),
           content: message.text || "",
         }));
-      */
-      
-      // Temporarily disabled Gemini API integration to allow agent creation without API key
-      /*
-      const response = await geminiChat.completions.create({
-        messages: [
-          { role: "system", content: instructions },
-          ...previousMessages,
-          { role: "user", content: text },
-        ],
-        model: "gemini-1.5-flash", // Using Gemini model instead of GPT
-      });
 
-      const GPTResponseText = response.choices[0].message.content;
-
-      if (!GPTResponseText) {
-        return NextResponse.json(
-          { error: "No response from AI" },
-          { status: 400 }
-        );
+      // Text Q&A runs on a free Gemini key when available, else OpenAI,
+      // else a clear placeholder (see src/lib/ai-text.ts).
+      let replyText: string | null = null;
+      try {
+        replyText = await generateAiText({
+          system: instructions,
+          messages: [...previousMessages, { role: "user", content: text }],
+        });
+      } catch (error) {
+        console.error("Error generating meeting Q&A reply:", error);
       }
-      */
-      
-      // Use a static response instead of calling the API
-      // This allows the agent to function without requiring the Gemini API key
-      const GPTResponseText = "I'm an agent that works without requiring the Gemini API. The API integration has been temporarily disabled.";
+      if (!replyText) {
+        replyText =
+          "AI answers are not configured on this deployment yet. " +
+          "Set GEMINI_API_KEY (free from Google AI Studio) or OPENAI_API_KEY " +
+          "to enable meeting Q&A.";
+      }
 
       const avatarUrl = generateAvatarUri({
         seed: existingAgent.name,
         variant: "botttsNeutral",
       });
 
-      streamChat.upsertUser({
+      await streamChat.upsertUser({
         id: existingAgent.id,
         name: existingAgent.name,
         image: avatarUrl,
       });
 
-      channel.sendMessage({
-        text: GPTResponseText,
+      await channel.sendMessage({
+        text: replyText,
         user: {
           id: existingAgent.id,
           name: existingAgent.name,

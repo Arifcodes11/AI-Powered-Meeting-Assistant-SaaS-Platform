@@ -41,13 +41,13 @@ export const protectedProcedure = baseProcedure.use(async ({ ctx, next }) => {
 // Polar client is imported at the top of the file
 export const premiumProcedure = (entity: "meetings" | "agents") =>
   protectedProcedure.use(async ({ ctx, next }) => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let customer: { activeSubscriptions: any[] } = { activeSubscriptions: [] };
+    let customer: { activeSubscriptions: unknown[] } = {
+      activeSubscriptions: [],
+    };
     try {
       customer = await polarClient.customers.getStateExternal({
         externalId: ctx.auth.user.id,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      }) as { activeSubscriptions: any[] };
+      });
     } catch (error) {
       console.error("Error fetching Polar customer state:", error);
       // Continue with empty subscriptions

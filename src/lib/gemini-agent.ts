@@ -1,4 +1,4 @@
-import { geminiModel } from "./gemini";
+import { getGeminiModel } from "./gemini";
 
 /**
  * Creates a Gemini-based agent that mimics the @inngest/agent-kit interface
@@ -15,7 +15,7 @@ export const createGeminiAgent = ({
     run: async (prompt: string) => {
       try {
         // Create a chat with the system instruction
-        const chat = geminiModel.startChat({
+        const chat = getGeminiModel().startChat({
           generationConfig: {
             temperature: 0.2, // Lower temperature for summarization tasks
             topP: 0.8,

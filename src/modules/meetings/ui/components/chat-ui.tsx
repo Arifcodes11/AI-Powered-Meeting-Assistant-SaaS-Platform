@@ -34,8 +34,9 @@ export const ChatUI = ({
   );
   const [channel, setChannel] = useState<StreamChannel>();
 
+  const streamApiKey = process.env.NEXT_PUBLIC_STREAM_CHAT_API_KEY;
   const client = useCreateChatClient({
-    apiKey: process.env.NEXT_PUBLIC_STREAM_CHAT_API_KEY!,
+    apiKey: streamApiKey ?? "",
     tokenOrProvider: generateChatToken,
     userData: {
       id: userId,
@@ -52,6 +53,15 @@ export const ChatUI = ({
 
     setChannel(channel);
   }, [client, meetingId, meetingName, userId]);
+
+  if (!streamApiKey) {
+    return (
+      <LoadingState
+        title="Chat not configured"
+        description="NEXT_PUBLIC_STREAM_CHAT_API_KEY is missing on this deployment."
+      />
+    );
+  }
 
   if (!client) {
     return (

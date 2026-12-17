@@ -24,12 +24,13 @@ import {
 
 import { meetingsInsertSchema, meetingsUpdateSchema } from "../schemas";
 import { MeetingStatus, StreamTranscriptItem } from "../types";
-import { streamVideo } from "@/lib/stream-video";
+import { getStreamVideo } from "@/lib/stream-video";
 import { generateAvatarUri } from "@/lib/avatar";
-import { streamChat } from "@/lib/stream-chat";
+import { getStreamChat } from "@/lib/stream-chat";
 
 export const meetingsRouter = createTRPCRouter({
   generateChatToken: protectedProcedure.mutation(async ({ ctx }) => {
+    const streamChat = getStreamChat();
     const token = streamChat.createToken(ctx.auth.user.id);
     await streamChat.upsertUser({
       id: ctx.auth.user.id,
@@ -124,6 +125,7 @@ export const meetingsRouter = createTRPCRouter({
       return transriptWithSpeakers;
     }),
   generateToken: protectedProcedure.mutation(async ({ ctx }) => {
+    const streamVideo = getStreamVideo();
     await streamVideo.upsertUsers([
       {
         id: ctx.auth.user.id,
@@ -168,7 +170,7 @@ export const meetingsRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       const [updatedMeeting] = await db
         .update(meetings)
-        .set(input)
+        .set({ name: input.name, agentId: input.agentId })
         .where(
           and(eq(meetings.id, input.id), eq(meetings.userId, ctx.auth.user.id))
         )
@@ -186,6 +188,25 @@ export const meetingsRouter = createTRPCRouter({
   create: premiumProcedure("meetings")
     .input(meetingsInsertSchema)
     .mutation(async ({ input, ctx }) => {
+      // Fail fast with a clear error if Stream Video is not configured,
+      // before writing anything to the database.
+      const streamVideo = getStreamVideo();
+
+      // The agent must exist AND belong to the caller; otherwise a user
+      // could attach someone else's agent (and its instructions) to a call.
+      const [existingAgent] = await db
+        .select()
+        .from(agents)
+        .where(
+          and(eq(agents.id, input.agentId), eq(agents.userId, ctx.auth.user.id))
+        );
+      if (!existingAgent) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Agent not found",
+        });
+      }
+
       const [createdMeeting] = await db
         .insert(meetings)
         .values({
@@ -193,49 +214,45 @@ export const meetingsRouter = createTRPCRouter({
           userId: ctx.auth.user.id,
         })
         .returning();
-      const call = streamVideo.video.call("default", createdMeeting.id);
-      await call.create({
-        data: {
-          created_by_id: ctx.auth.user.id,
-          custom: {
-            meetingId: createdMeeting.id,
-            meetingName: createdMeeting.name,
-          },
-          settings_override: {
-            transcription: {
-              language: "en",
-              mode: "auto-on",
-              closed_caption_mode: "auto-on",
-            },
-            recording: {
-              mode: "auto-on",
-              quality: "1080p",
-            },
-          },
-        },
-      });
-      const [existingAgent] = await db
-        .select()
-        .from(agents)
-        .where(eq(agents.id, createdMeeting.agentId));
 
-      if (!existingAgent) {
-        throw new TRPCError({
-          code: "NOT_FOUND",
-          message: "Agent not found",
+      try {
+        const call = streamVideo.video.call("default", createdMeeting.id);
+        await call.create({
+          data: {
+            created_by_id: ctx.auth.user.id,
+            custom: {
+              meetingId: createdMeeting.id,
+              meetingName: createdMeeting.name,
+            },
+            settings_override: {
+              transcription: {
+                language: "en",
+                mode: "auto-on",
+                closed_caption_mode: "auto-on",
+              },
+              recording: {
+                mode: "auto-on",
+                quality: "1080p",
+              },
+            },
+          },
         });
+        await streamVideo.upsertUsers([
+          {
+            id: existingAgent.id,
+            name: existingAgent.name,
+            role: "user",
+            image: generateAvatarUri({
+              seed: existingAgent.name,
+              variant: "botttsNeutral",
+            }),
+          },
+        ]);
+      } catch (error) {
+        // Don't leave an orphan "upcoming" meeting with no Stream call.
+        await db.delete(meetings).where(eq(meetings.id, createdMeeting.id));
+        throw error;
       }
-      await streamVideo.upsertUsers([
-        {
-          id: existingAgent.id,
-          name: existingAgent.name,
-          role: "user",
-          image: generateAvatarUri({
-            seed: existingAgent.name,
-            variant: "botttsNeutral",
-          }),
-        },
-      ]);
 
       return createdMeeting;
     }),
@@ -332,4 +349,3 @@ export const meetingsRouter = createTRPCRouter({
     }),
 });
 
-// http://localhost:8288

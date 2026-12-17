@@ -33,10 +33,12 @@ export const CallConnect = ({
     trpc.meetings.generateToken.mutationOptions()
   );
 
+  const streamApiKey = process.env.NEXT_PUBLIC_STREAM_VIDEO_API_KEY;
   const [client, setClient] = useState<StreamVideoClient>();
   useEffect(() => {
+    if (!streamApiKey) return;
     const _client = new StreamVideoClient({
-      apiKey: process.env.NEXT_PUBLIC_STREAM_VIDEO_API_KEY!,
+      apiKey: streamApiKey,
       user: {
         id: userId,
         name: userName,
@@ -50,7 +52,7 @@ export const CallConnect = ({
       _client.disconnectUser();
       setClient(undefined);
     };
-  }, [userId, userName, userImage, generateToken]);
+  }, [streamApiKey, userId, userName, userImage, generateToken]);
 
   const [call, setCall] = useState<Call>();
 
@@ -70,6 +72,15 @@ export const CallConnect = ({
       }
     };
   }, [client, meetingId]);
+
+  if (!streamApiKey) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-radial from-sidebar-accent to-sidebar px-6 text-center text-white">
+        Video calls are not configured on this deployment yet
+        (NEXT_PUBLIC_STREAM_VIDEO_API_KEY is missing).
+      </div>
+    );
+  }
 
   if (!client || !call) {
     return (

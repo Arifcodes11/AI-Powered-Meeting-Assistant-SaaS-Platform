@@ -24,7 +24,10 @@ function getQueryClient() {
 function getUrl() {
   const base = (() => {
     if (typeof window !== 'undefined') return '';
-    return process.env.NEXT_PUBLIC_APP_URL;
+    // Server-side rendering: NEXT_PUBLIC_APP_URL should be the deployed
+    // origin; fall back to localhost so local dev works without it instead
+    // of producing "undefined/api/trpc".
+    return process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
   })();
   return `${base}/api/trpc`;
 }

@@ -1,44 +1,101 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { db } from "@/db"; // your drizzle instance
-import { polar, checkout, portal } from "@polar-sh/better-auth"; 
+import { polar, checkout, portal } from "@polar-sh/better-auth";
 
+import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { polarClient } from "./polar";
 
-export const auth = betterAuth({
+/**
+ * Public base URL of the deployment, e.g. https://meetai.vercel.app.
+ * BETTER_AUTH_URL wins; NEXT_PUBLIC_APP_URL is the fallback so a single
+ * variable can drive both. On Vercel, if neither is set we derive the URL
+ * from the platform-provided production domain. Locally this stays
+ * undefined and Better Auth infers http://localhost:3000 from the request.
+ */
+const baseURL =
+  process.env.BETTER_AUTH_URL ??
+  process.env.NEXT_PUBLIC_APP_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : undefined);
 
+/**
+ * Origins allowed to call the auth API. Without this, production sign-up /
+ * sign-in from the deployed domain is rejected as an untrusted origin.
+ * Vercel preview deployments get a unique domain per deploy (VERCEL_URL),
+ * so include it too when present.
+ */
+const trustedOrigins = [
+  baseURL,
+  process.env.NEXT_PUBLIC_APP_URL,
+  process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : undefined,
+  process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+  "http://localhost:3000",
+].filter((origin): origin is string => Boolean(origin));
+
+/**
+ * Social providers are OPTIONAL and only registered when BOTH the client id
+ * and secret are present. Registering a provider with `undefined`
+ * credentials makes Better Auth warn on every boot and the sign-in button
+ * fail at click time; email/password auth works with no OAuth apps at all.
+ * Callback URLs to register with the providers:
+ *   GitHub: <baseURL>/api/auth/callback/github
+ *   Google: <baseURL>/api/auth/callback/google
+ */
+const socialProviders = {
+  ...(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET
+    ? {
+        github: {
+          clientId: process.env.GITHUB_CLIENT_ID,
+          clientSecret: process.env.GITHUB_CLIENT_SECRET,
+        },
+      }
+    : {}),
+  ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+    ? {
+        google: {
+          clientId: process.env.GOOGLE_CLIENT_ID,
+          clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+        },
+      }
+    : {}),
+};
+
+export const auth = betterAuth({
+  // Required in production: generate with `openssl rand -base64 32`.
+  // Better Auth also reads BETTER_AUTH_SECRET from the environment itself;
+  // passing it explicitly keeps the requirement visible in one place.
+  secret: process.env.BETTER_AUTH_SECRET,
+  baseURL,
+  trustedOrigins: [...new Set(trustedOrigins)],
   plugins: [
-    // Only add Polar plugin if access token is provided
-    ...(process.env.POLAR_ACCESS_TOKEN ? [
-      polar({
-        client: polarClient,
-        createCustomerOnSignUp: true,
-        use: [
-          checkout({
-            authenticatedUsersOnly: true,
-            successUrl: "/upgrade",
+    // Polar billing is optional: only register the plugin when a token is
+    // configured, otherwise the app runs free-plan-only (see lib/polar.ts).
+    ...(process.env.POLAR_ACCESS_TOKEN
+      ? [
+          polar({
+            client: polarClient,
+            createCustomerOnSignUp: true,
+            use: [
+              checkout({
+                authenticatedUsersOnly: true,
+                successUrl: "/upgrade",
+              }),
+              portal(),
+            ],
           }),
-          portal(),
-        ],
-      }),
-    ] : []),
+        ]
+      : []),
   ],
-  socialProviders: {
-    github: {
-      clientId: process.env.GITHUB_CLIENT_ID as string,
-      clientSecret: process.env.GITHUB_CLIENT_SECRET as string,
-    },
-    google: {
-      clientId: process.env.GOOGLE_CLIENT_ID as string,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
-    },
-  },
+  socialProviders,
   emailAndPassword: {
     enabled: true,
   },
   database: drizzleAdapter(db, {
-    provider: "pg", // or "mysql", "sqlite"
+    provider: "pg",
     schema: {
       ...schema,
     },

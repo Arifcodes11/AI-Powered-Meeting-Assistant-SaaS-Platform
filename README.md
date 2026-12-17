@@ -1,53 +1,160 @@
-# 🤖 AI-Powered Video Call App
+# 🤖 MeetAI — AI-Powered Meeting Assistant SaaS Platform
 
-An **AI-first SaaS platform** for real-time video calls with custom AI agents, meeting transcripts, searchable histories, and post-call insights.  
-Built with **Next.js 15, React 19, Tailwind v4, Shadcn/ui, and Inngest** — this project demonstrates how to combine **AI orchestration** with modern SaaS tooling to deliver a seamless meeting experience.
+An **AI-first SaaS platform** for real-time video meetings with custom AI
+agents, transcripts, recordings, summaries, and post-meeting Q&A.
+Built with **Next.js 15, React 19, Tailwind v4, shadcn/ui, Stream, Inngest,
+Better Auth, Drizzle + Neon Postgres**, and deployable end-to-end on **free
+tiers** (no card) — the only paid piece is the optional live voice agent.
 
 ---
 
 ## ✨ Features
-- 📞 AI-powered video calls with real-time collaboration  
-- 🧠 Custom AI agents to assist during calls  
-- 💬 Stream Video SDK + Stream Chat SDK for scalable infra  
-- 📝 Meeting summaries, transcripts, and recordings  
-- 📂 Meeting history & status tracking  
-- 🔍 Transcript search across conversations  
-- 📺 Video playback with synced transcripts  
-- 💬 AI Meeting Q&A — ask questions about your meetings  
-- 🔐 Better Auth login  
-- 💳 Polar subscriptions (SaaS-ready billing)  
-- ⚙️ Inngest background jobs for transcription & processing  
-- 🧠 OpenAI integration (summaries & contextual chat)  
-- 📱 Mobile responsive UI with Tailwind v4 + Shadcn/ui  
-- 🧑‍💻 AI-assisted PR reviews via CodeRabbit  
 
----
+- 📞 Real-time video meetings (Stream Video) with lobby, recording and
+  auto-transcription
+- 🧠 Custom AI agents with your own instructions per meeting
+- 🔊 Optional live AI voice agent that joins the call and speaks
+  (OpenAI Realtime via Stream — paid, see "AI providers" below)
+- 📝 Automatic meeting summaries from the transcript (free Gemini key)
+- 💬 Post-meeting chat Q&A about the meeting (Stream Chat + Gemini/OpenAI)
+- 📂 Meeting history with status tracking (upcoming / active / processing /
+  completed / cancelled)
+- 🔍 Transcript search and video playback with synced transcript
+- 🔐 Email/password auth with Better Auth, plus optional GitHub/Google
+  social sign-in
+- 💳 Optional Polar subscriptions with free-plan limits (3 agents /
+  3 meetings) — the app runs free-plan-only when billing is not configured
+- ⚙️ Inngest background jobs for transcript processing and summarization
+- 📱 Mobile-responsive UI with Tailwind v4 + shadcn/ui
 
 ## 🛠️ Tech Stack
-- **Frontend**: Next.js 15, React 19, Tailwind v4, Shadcn/ui  
-- **Video & Chat Infra**: Stream Video SDK, Stream Chat SDK  
-- **AI Models**: OpenAI  
-- **Auth & Billing**: Better Auth, Polar  
-- **Background Jobs**: Inngest  
-- **Database**: Prisma + Neon  
-- **Dev Workflow**: CodeRabbit AI PR reviews  
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | Next.js 15 (App Router), React 19, Tailwind CSS v4, shadcn/ui |
+| API | tRPC + TanStack Query |
+| Auth | Better Auth (email/password, optional GitHub/Google OAuth) |
+| Database | Neon Postgres + Drizzle ORM (`drizzle-kit`) |
+| Video & chat | Stream Video SDK, Stream Chat SDK |
+| Background jobs | Inngest |
+| AI (text) | Gemini (free tier) with OpenAI fallback |
+| AI (live voice) | OpenAI Realtime via Stream (optional, paid) |
+| Billing | Polar (optional, sandbox available) |
+
+## 🤖 AI providers — what needs what
+
+| Feature | Free Gemini key | Paid OpenAI key |
+| --- | --- | --- |
+| Meeting summary after the call | ✅ | ✅ (fallback) |
+| Post-meeting chat Q&A | ✅ | ✅ (fallback) |
+| Live voice agent speaking in the call | ❌ | ✅ required |
+
+With **neither** key, calls, recording, transcripts and history still work;
+summaries/Q&A show a clear "AI not configured" placeholder instead of
+crashing. See [GEMINI_INTEGRATION.md](./GEMINI_INTEGRATION.md).
 
 ---
 
-## 🚀 Getting Started
+## 🚀 Getting Started (local)
+
+Prerequisites: Node.js 20+ and free accounts for
+[Neon](https://console.neon.tech) (Postgres) and
+[Stream](https://dashboard.getstream.io) (Video + Chat). A free
+[Gemini API key](https://aistudio.google.com/apikey) enables summaries/Q&A.
+
 ```bash
-# Clone the repo
-git clone https://github.com/your-username/ai-video-call-app.git
-cd ai-video-call-app
+# 1. Clone the repo
+git clone https://github.com/Arifcodes11/AI-Powered-Meeting-Assistant-SaaS-Platform.git
+cd AI-Powered-Meeting-Assistant-SaaS-Platform
 
-# Install dependencies
-pnpm install
+# 2. Install dependencies (npm - this repo uses package-lock.json)
+npm install
 
-# Configure environment variables
-cp .env.example .env   # then update values inside
+# 3. Configure environment variables
+cp .env.example .env.local
+#    then fill in .env.local - every variable is documented in .env.example
+#    generate BETTER_AUTH_SECRET with: openssl rand -base64 32
 
-# Run database migrations
-npx prisma migrate dev
+# 4. Create the database tables (Drizzle)
+npm run db:push
 
-# Start the dev server
-pnpm dev
+# 5. Start the dev server
+npm run dev
+```
+
+Open http://localhost:3000, sign up, create an agent, and start a meeting.
+
+### Local webhooks & background jobs
+
+Stream webhooks and Inngest need to reach your machine:
+
+```bash
+# Inngest dev server (no keys needed locally)
+npx inngest-cli@latest dev
+
+# Expose localhost for Stream webhooks, then set the webhook URL in BOTH
+# Stream apps (Video + Chat) to https://<your-tunnel>/api/webhook
+npm run dev:webhook   # ngrok http 3000
+```
+
+Enable these Stream webhook events: `call.session_started`,
+`call.session_participant_left`, `call.session_ended`,
+`call.transcription_ready`, `call.recording_ready`, `message.new`.
+
+### Useful scripts
+
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Start the Next.js dev server |
+| `npm run build` | Production build |
+| `npm start` | Run the production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript check (`tsc --noEmit`) |
+| `npm run db:push` | Push the Drizzle schema to Postgres |
+| `npm run db:studio` | Open Drizzle Studio |
+
+---
+
+## 🌐 Deployment (free tiers, no card)
+
+1. **Database** — create a free [Neon](https://console.neon.tech) project
+   and copy the pooled connection string.
+2. **Stream** — create a free app at
+   [dashboard.getstream.io](https://dashboard.getstream.io) (one app can
+   serve both Video and Chat) and copy the API key + secret.
+3. **Inngest** — create a free app at [inngest.com](https://www.inngest.com)
+   and copy the event key + signing key.
+4. **Gemini** — get a free key at
+   [aistudio.google.com/apikey](https://aistudio.google.com/apikey).
+5. **Vercel** — import this repo at [vercel.com](https://vercel.com)
+   (Hobby plan, no card). Framework preset: Next.js. Add every variable
+   from [`.env.example`](./.env.example) in Project Settings →
+   Environment Variables, with `NEXT_PUBLIC_APP_URL` set to your deployed
+   URL (e.g. `https://your-app.vercel.app`) and a freshly generated
+   `BETTER_AUTH_SECRET`. Deploy.
+6. **Create tables** — run `npm run db:push` once against the production
+   `DATABASE_URL` (locally with the prod value in `.env.local`, or via
+   Neon's SQL editor).
+7. **Wire webhooks** — in both Stream apps set the webhook URL to
+   `https://your-app.vercel.app/api/webhook` with the events listed above.
+8. **Sync Inngest** — in the Inngest dashboard, sync the app using
+   `https://your-app.vercel.app/api/inngest`.
+9. **Optional** — add GitHub/Google OAuth apps (callback URLs are in
+   `.env.example`), Polar sandbox billing, and/or an OpenAI key for the
+   live voice agent. Redeploy after changing env vars.
+
+> The build succeeds even before optional services are configured: missing
+> Stream/Gemini/OpenAI/Polar/OAuth keys degrade gracefully with clear
+> in-app messages instead of crashing. `DATABASE_URL`,
+> `BETTER_AUTH_SECRET` and `NEXT_PUBLIC_APP_URL` are the minimum for a
+> working live deployment; Stream + Inngest keys unlock calls and
+> post-meeting processing.
+
+## 🔐 Environment variables
+
+Every variable — required vs optional, and where to get it — is documented
+in [`.env.example`](./.env.example). Never commit a filled-in `.env` file.
+
+## 📄 License
+
+Private project — all rights reserved.

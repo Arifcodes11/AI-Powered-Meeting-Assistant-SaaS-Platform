@@ -1,4 +1,4 @@
-import { geminiModel } from "./gemini";
+import { getGeminiModel } from "./gemini";
 
 /**
  * A wrapper for Gemini API that mimics the OpenAI interface for Stream Video
@@ -33,7 +33,7 @@ export const geminiStream = {
                 }));
 
               // Create a chat session with the system instruction
-              const chat = geminiModel.startChat({
+              const chat = getGeminiModel().startChat({
                 history: formattedMessages.slice(0, -1), // All messages except the last one
                 generationConfig: {
                   temperature: 0.7,

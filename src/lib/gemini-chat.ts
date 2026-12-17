@@ -1,4 +1,4 @@
-import { geminiModel } from "./gemini";
+import { getGeminiModel } from "./gemini";
 import { ChatCompletionMessageParam } from "openai/resources/index.mjs";
 
 type GeminiChatCompletionResponse = {
@@ -17,10 +17,10 @@ type GeminiChatCompletionResponse = {
  */
 export const geminiChat = {
   completions: {
+    // `model` is accepted for OpenAI-interface compatibility and ignored:
+    // the model comes from gemini.ts (GEMINI_MODEL env override).
     create: async ({
       messages,
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      model, // This parameter is ignored as we use the geminiModel from gemini.ts
     }: {
       messages: ChatCompletionMessageParam[];
       model: string;
@@ -46,7 +46,7 @@ export const geminiChat = {
         );
 
         // Create a chat session with the system instruction
-        const chat = geminiModel.startChat({
+        const chat = getGeminiModel().startChat({
           history: chatMessages.slice(0, -1), // All messages except the last one
           generationConfig: {
             temperature: 0.7,
