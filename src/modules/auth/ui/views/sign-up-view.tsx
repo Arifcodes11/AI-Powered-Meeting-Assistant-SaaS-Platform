@@ -2,18 +2,21 @@
 
 import { z } from "zod";
 import Link from "next/link";
-import Image from "next/image";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { OctagonAlertIcon } from "lucide-react";
+import { ArrowRightIcon, OctagonAlertIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { FaGithub,FaGoogle} from "react-icons/fa";
+import { FaGithub, FaGoogle } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Alert, AlertTitle } from "@/components/ui/alert";
+import {
+  AuthBranding,
+  AuthMobileHeader,
+} from "@/modules/auth/ui/components/auth-branding";
 import {
   Form,
   FormControl,
@@ -31,7 +34,7 @@ const formSchema = z
     confirmPassword: z.string().min(1, { message: "Password is required" }),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords don't macth",
+    message: "Passwords don't match",
     path: ["confirmPassword"],
   });
 export const SignUpView = () => {
@@ -56,7 +59,7 @@ export const SignUpView = () => {
         name: data.name,
         email: data.email,
         password: data.password,
-        callbackURL: "/",
+        callbackURL: "/meetings",
       },
       {
         onSuccess: () => {
@@ -64,6 +67,7 @@ export const SignUpView = () => {
         },
         onError: ({ error }) => {
           setError(error.message);
+          setPending(false);
         },
       }
     );
@@ -75,164 +79,195 @@ export const SignUpView = () => {
     authClient.signIn.social(
       {
         provider: provider,
-        callbackURL: "/",
+        callbackURL: "/meetings",
       },
       {
         onSuccess: () => {
           setPending(false);
-          router.push("/");
+          router.push("/meetings");
         },
         onError: ({ error }) => {
           setError(error.message);
+          setPending(false);
         },
       }
     );
   };
+  const inputClass =
+    "h-11 rounded-xl border-green-200 bg-white px-3.5 focus-visible:border-green-500 focus-visible:ring-green-500/30";
   return (
     <div className="flex flex-col gap-6">
-      <Card className="overflow-hidden p-0">
-        <CardContent className="grid p-0 md:grid-cols-2">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="p-6 md:p-8">
-              <div className="flex flex-col gap-6">
-                <div className="flex flex-col items-center text-center">
-                  <h1 className="text-2xl font-bold">Let&apos;s get started</h1>
-                  <p className="text-muted-foreground text-balanced">
-                    Create your account
-                  </p>
-                </div>
-                <div className="grid gap-3">
-                  <FormField
-                    control={form.control}
-                    name="name"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Name</FormLabel>
-
-                        <FormControl>
-                          <Input type="text" placeholder="Arif" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-                <div className="grid gap-3">
-                  <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Email</FormLabel>
-
-                        <FormControl>
-                          <Input
-                            type="email"
-                            placeholder="m@example.com"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-                <div className="grid gap-3">
-                  <FormField
-                    control={form.control}
-                    name="password"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Password</FormLabel>
-
-                        <FormControl>
-                          <Input
-                            type="password"
-                            placeholder="********"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-                <div className="grid gap-3">
-                  <FormField
-                    control={form.control}
-                    name="confirmPassword"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>ConfirmPassword</FormLabel>
-
-                        <FormControl>
-                          <Input
-                            type="password"
-                            placeholder="********"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-                {!!error && (
-                  <Alert className="bg-destructive/10 border-none">
-                    <OctagonAlertIcon className="h-4 w-4 !text-destructive" />
-                    <AlertTitle>{error}</AlertTitle>
-                  </Alert>
-                )}
-                <Button disabled={pending} type="submit" className="w-full">
-                  Sign in
-                </Button>
-                <div className="after:border-border relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t">
-                  <span className="bg-card text-muted-foreground relative z-10 px-2">
-                    Or continue with
-                  </span>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
+      <Card className="overflow-hidden rounded-3xl border-green-100 bg-white p-0 shadow-2xl shadow-green-900/10">
+        <CardContent className="grid p-0 lg:grid-cols-2">
+          <AuthBranding
+            headline="Your next meeting could summarise itself."
+            subcopy="Create a free account, add an AI agent, and let Meet.AI handle the transcripts, summaries and follow-ups."
+          />
+          <div className="flex items-center bg-white p-6 sm:p-10">
+            <Form {...form}>
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="mx-auto w-full max-w-sm"
+              >
+                <div className="flex flex-col gap-5">
+                  <AuthMobileHeader />
+                  <div className="flex flex-col gap-1.5 text-center lg:text-left">
+                    <h1 className="text-3xl font-bold tracking-tight text-green-950">
+                      Let&apos;s get started
+                    </h1>
+                    <p className="text-sm text-muted-foreground">
+                      Create your free Meet.AI account.
+                    </p>
+                  </div>
+                  <div className="grid gap-2">
+                    <FormField
+                      control={form.control}
+                      name="name"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="font-medium text-green-950">
+                            Name
+                          </FormLabel>
+                          <FormControl>
+                            <Input
+                              type="text"
+                              autoComplete="name"
+                              placeholder="Your name"
+                              className={inputClass}
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <FormField
+                      control={form.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="font-medium text-green-950">
+                            Email
+                          </FormLabel>
+                          <FormControl>
+                            <Input
+                              type="email"
+                              autoComplete="email"
+                              placeholder="you@example.com"
+                              className={inputClass}
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <FormField
+                      control={form.control}
+                      name="password"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="font-medium text-green-950">
+                            Password
+                          </FormLabel>
+                          <FormControl>
+                            <Input
+                              type="password"
+                              autoComplete="new-password"
+                              placeholder="********"
+                              className={inputClass}
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <FormField
+                      control={form.control}
+                      name="confirmPassword"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="font-medium text-green-950">
+                            Confirm password
+                          </FormLabel>
+                          <FormControl>
+                            <Input
+                              type="password"
+                              autoComplete="new-password"
+                              placeholder="********"
+                              className={inputClass}
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  {!!error && (
+                    <Alert className="border-none bg-destructive/10">
+                      <OctagonAlertIcon className="h-4 w-4 !text-destructive" />
+                      <AlertTitle>{error}</AlertTitle>
+                    </Alert>
+                  )}
                   <Button
                     disabled={pending}
-                    onClick={() => onSocial("google")}
-                    variant="outline"
-                    type="button"
-                    className="w-full"
+                    type="submit"
+                    className="h-11 w-full rounded-xl bg-green-600 text-base font-semibold text-white shadow-md shadow-green-600/25 hover:bg-green-700"
                   >
-                    <FaGoogle/>
+                    {pending ? "Creating account…" : "Create account"}
+                    {!pending && <ArrowRightIcon />}
                   </Button>
-                  <Button
-                    disabled={pending}
-                    onClick={() => onSocial("github")}
-                    variant="outline"
-                    type="button"
-                    className="w-full"
-                  >
-                    <FaGithub/>
-                  </Button>
+                  <div className="after:border-border relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t">
+                    <span className="relative z-10 bg-white px-2 text-muted-foreground">
+                      Or continue with
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <Button
+                      disabled={pending}
+                      onClick={() => onSocial("google")}
+                      variant="outline"
+                      type="button"
+                      className="h-11 w-full rounded-xl border-green-200 bg-white text-green-950 hover:bg-green-50 hover:text-green-900"
+                    >
+                      <FaGoogle /> Google
+                    </Button>
+                    <Button
+                      disabled={pending}
+                      onClick={() => onSocial("github")}
+                      variant="outline"
+                      type="button"
+                      className="h-11 w-full rounded-xl border-green-200 bg-white text-green-950 hover:bg-green-50 hover:text-green-900"
+                    >
+                      <FaGithub /> GitHub
+                    </Button>
+                  </div>
+                  <div className="text-center text-sm text-muted-foreground">
+                    Already have an account?{" "}
+                    <Link
+                      href="/sign-in"
+                      className="font-semibold text-green-700 underline-offset-4 hover:underline"
+                    >
+                      Sign in
+                    </Link>
+                  </div>
                 </div>
-                <div className="text-center text-sm">
-                  Already have an account?{" "}
-                  <Link
-                    href="/sign-in"
-                    className="underline underline-offset-4 "
-                  >
-                    Sign in
-                  </Link>
-                </div>
-              </div>
-            </form>
-          </Form>
-
-          <div className="bg-radial from-sidebar-accent to-sidebar from-green-700 to-green-900 relative hidden md:flex flex-col gap-y-4 items-center justify-center">
-            <Image src="/logo.svg" alt="Meet.AI Logo" width={92} height={92} />
-            <p className="text-2xl font-semibold text-white">Meet.AI</p>
+              </form>
+            </Form>
           </div>
         </CardContent>
       </Card>
-      <div className="text-muted-foreground *:[a]:hover:text-primary text-center text-xs text-balance *:[a]:underline *:[a]:underline-offset-4">
+      <div className="text-center text-xs text-balance text-muted-foreground *:[a]:underline *:[a]:underline-offset-4 *:[a]:hover:text-green-700">
         By clicking continue, you agree to our <a href="#">Terms of service</a>{" "}
-        and <a href="#"> Privacy Policy</a>
+        and <a href="#">Privacy Policy</a>
       </div>
     </div>
   );

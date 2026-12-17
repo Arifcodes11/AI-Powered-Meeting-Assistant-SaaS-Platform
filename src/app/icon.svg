@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Meet.AI logo">
+  <defs>
+    <linearGradient id="meetai-tile" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#22c55e"/>
+      <stop offset="0.55" stop-color="#16a34a"/>
+      <stop offset="1" stop-color="#14532d"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#meetai-tile)"/>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="none" stroke="#ffffff" stroke-opacity="0.25"/>
+  <rect x="13" y="21" width="27" height="23" rx="6" fill="#ffffff"/>
+  <path d="M40 28.5 52 21.5v22l-12-7z" fill="#ffffff"/>
+  <path d="M23.5 27.2v10.6c0 .9 1 1.5 1.8 1l8.4-5.3c.8-.5.8-1.6 0-2.1l-8.4-5.2c-.8-.5-1.8.1-1.8 1z" fill="#16a34a"/>
+  <path d="M49.5 8.5c.6 3.4 1.6 4.4 5 5-3.4.6-4.4 1.6-5 5-.6-3.4-1.6-4.4-5-5 3.4-.6 4.4-1.6 5-5z" fill="#bbf7d0"/>
+</svg>

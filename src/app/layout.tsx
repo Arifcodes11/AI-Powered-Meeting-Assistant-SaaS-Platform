@@ -10,9 +10,14 @@ const inter = Inter({
   subsets: ["latin"],
 });
 export const metadata: Metadata = {
-  title: "MeetAI - AI-Powered Meeting Assistant",
+  title: "Meet.AI — AI Meeting Assistant",
   description:
-    "AI-powered video meetings with custom agents, transcripts, recordings, summaries and post-meeting Q&A.",
+    "AI-powered video meetings with custom agents, live transcripts, recordings, smart summaries and post-meeting Q&A powered by Gemini.",
+  icons: {
+    icon: [{ url: "/logo.svg", type: "image/svg+xml" }],
+    shortcut: "/logo.svg",
+    apple: "/logo.svg",
+  },
 };
 
 export default function RootLayout({
