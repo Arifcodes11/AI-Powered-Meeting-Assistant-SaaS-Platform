@@ -6,6 +6,24 @@ Built with **Next.js 15, React 19, Tailwind v4, shadcn/ui, Stream, Inngest,
 Better Auth, Drizzle + Neon Postgres**, and deployable end-to-end on **free
 tiers** (no card) — the only paid piece is the optional live voice agent.
 
+🌐 **Live:** [meetzo.vercel.app](https://meetzo.vercel.app) ·
+📖 **Guide:** [meetzo.vercel.app/how-to-use](https://meetzo.vercel.app/how-to-use) ·
+🔑 **Demo:** `demo@meetai.app` / `Demo@12345`
+
+<p align="center">
+  <img src="docs/screenshots/landing.jpg" alt="Meetzo landing page — Meetings that remember everything" width="820" />
+</p>
+
+## 📸 Screenshots
+
+| Meetings workspace | AI agents |
+| --- | --- |
+| <img src="docs/screenshots/meetings.jpg" alt="Meetzo meetings workspace with deep-green sidebar and mint canvas" width="410" /> | <img src="docs/screenshots/agents.jpg" alt="Meetzo AI agents workspace" width="410" /> |
+
+<p align="center">
+  <img src="docs/screenshots/how-to-use.jpg" alt="Meetzo how-to-use guide with step-by-step instructions" width="700" />
+</p>
+
 ---
 
 ## ✨ Features
