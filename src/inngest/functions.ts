@@ -4,6 +4,11 @@ import { db } from "@/db";
 import { agents, meetings, user } from "@/db/schema";
 import { inngest } from "@/inngest/client";
 import { generateAiText } from "@/lib/ai-text";
+import {
+  EMPTY_INSIGHTS,
+  INSIGHTS_SYSTEM_PROMPT,
+  parseMeetingInsights,
+} from "@/lib/meeting-insights";
 import type { StreamTranscriptItem } from "@/modules/meetings/types";
 
 const SUMMARIZER_SYSTEM_PROMPT = `
@@ -37,7 +42,8 @@ const NO_AI_SUMMARY =
 
 /**
  * Post-meeting processing: fetch the Stream transcript, resolve speaker
- * names, generate the summary and mark the meeting completed.
+ * names, generate the summary, extract action items / decisions / a
+ * follow-up email, and mark the meeting completed.
  *
  * Summarization is TEXT AI: a free GEMINI_API_KEY covers it fully, with
  * OPENAI_API_KEY as fallback (see src/lib/ai-text.ts). With neither key the
@@ -129,11 +135,39 @@ export const meetingsProcessing = inngest.createFunction(
       }
     });
 
-    await step.run("save-summary", async () => {
+    const insights = await step.run("extract-insights", async () => {
+      if (transcriptWithSpeakers.length === 0) {
+        return EMPTY_INSIGHTS;
+      }
+      try {
+        const text = await generateAiText({
+          system: INSIGHTS_SYSTEM_PROMPT,
+          messages: [
+            {
+              role: "user",
+              content:
+                `Meeting summary:\n${summary}\n\n` +
+                `Transcript:\n${JSON.stringify(transcriptWithSpeakers)}`,
+            },
+          ],
+        });
+        // null (no AI key) and unparseable replies both yield empty
+        // insights; the meeting still completes with its summary.
+        return parseMeetingInsights(text);
+      } catch (error) {
+        console.error("Error extracting meeting insights:", error);
+        return EMPTY_INSIGHTS;
+      }
+    });
+
+    await step.run("save-results", async () => {
       await db
         .update(meetings)
         .set({
           summary,
+          actionItems: insights.actionItems,
+          decisions: insights.decisions,
+          followUpEmail: insights.followUpEmail,
           status: "completed",
         })
         .where(eq(meetings.id, event.data.meetingId));

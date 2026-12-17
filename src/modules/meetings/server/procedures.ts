@@ -185,6 +185,59 @@ export const meetingsRouter = createTRPCRouter({
       return updatedMeeting;
       // You can handle updatedAgent, e.g. return or throw error if not found
     }),
+  toggleActionItem: protectedProcedure
+    .input(
+      z.object({
+        meetingId: z.string(),
+        actionItemId: z.string(),
+        done: z.boolean(),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      const [existingMeeting] = await db
+        .select()
+        .from(meetings)
+        .where(
+          and(
+            eq(meetings.id, input.meetingId),
+            eq(meetings.userId, ctx.auth.user.id)
+          )
+        );
+      if (!existingMeeting) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Meeting not found",
+        });
+      }
+
+      const actionItems = existingMeeting.actionItems ?? [];
+      if (!actionItems.some((item) => item.id === input.actionItemId)) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Action item not found",
+        });
+      }
+
+      const [updatedMeeting] = await db
+        .update(meetings)
+        .set({
+          actionItems: actionItems.map((item) =>
+            item.id === input.actionItemId
+              ? { ...item, done: input.done }
+              : item
+          ),
+          updatedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(meetings.id, input.meetingId),
+            eq(meetings.userId, ctx.auth.user.id)
+          )
+        )
+        .returning();
+
+      return updatedMeeting;
+    }),
   create: premiumProcedure("meetings")
     .input(meetingsInsertSchema)
     .mutation(async ({ input, ctx }) => {

@@ -10,6 +10,7 @@ import {
   ClockArrowUpIcon,
   ClockFadingIcon,
   CornerDownRightIcon,
+  ListChecksIcon,
   LoaderIcon,
 } from "lucide-react"; // Icons from lucide-react
 import { cn,formatDuration } from "@/lib/utils";
@@ -54,6 +55,16 @@ export const columns: ColumnDef<MeetingGetMany[number]>[] = [
               ? format(row.original.startedAt, "MMM d")
               : ""}
           </span>
+          {(row.original.actionItems?.length ?? 0) > 0 && (
+            <Badge
+              variant="secondary"
+              className="bg-emerald-500/15 text-emerald-800 border-emerald-800/10 [&>svg]:size-3"
+            >
+              <ListChecksIcon />
+              {row.original.actionItems!.filter((item) => item.done).length}/
+              {row.original.actionItems!.length} actions
+            </Badge>
+          )}
         </div>
       </div>
     ),

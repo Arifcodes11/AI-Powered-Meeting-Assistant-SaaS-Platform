@@ -12,10 +12,14 @@ tiers** (no card) — the only paid piece is the optional live voice agent.
 
 - 📞 Real-time video meetings (Stream Video) with lobby, recording and
   auto-transcription
-- 🧠 Custom AI agents with your own instructions per meeting
+- 🧠 Custom AI agents with your own instructions per meeting, plus one-click
+  templates (Interviewer, Sales Coach, Standup Host, Tutor, Brainstorm
+  Partner)
 - 🔊 Optional live AI voice agent that joins the call and speaks
   (OpenAI Realtime via Stream — paid, see "AI providers" below)
 - 📝 Automatic meeting summaries from the transcript (free Gemini key)
+- ✅ AI-extracted action items (owner + due date, tick them off), decisions
+  log, and a ready-to-copy follow-up email after every meeting
 - 💬 Post-meeting chat Q&A about the meeting (Stream Chat + Gemini/OpenAI)
 - 📂 Meeting history with status tracking (upcoming / active / processing /
   completed / cancelled)
@@ -46,6 +50,7 @@ tiers** (no card) — the only paid piece is the optional live voice agent.
 | Feature | Free Gemini key | Paid OpenAI key |
 | --- | --- | --- |
 | Meeting summary after the call | ✅ | ✅ (fallback) |
+| Action items, decisions & follow-up email | ✅ | ✅ (fallback) |
 | Post-meeting chat Q&A | ✅ | ✅ (fallback) |
 | Live voice agent speaking in the call | ❌ | ✅ required |
 

@@ -1,4 +1,11 @@
-import { pgTable, text, timestamp, boolean, pgEnum } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  timestamp,
+  boolean,
+  pgEnum,
+  jsonb,
+} from "drizzle-orm/pg-core";
 import { nanoid } from "nanoid";
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -78,6 +85,14 @@ export const meetingStatus = pgEnum("meeting_status", [
   "processing",
   "cancelled",
 ]);
+export interface MeetingActionItem {
+  id: string;
+  text: string;
+  owner: string | null;
+  dueDate: string | null;
+  done: boolean;
+}
+
 export const meetings = pgTable("meetings", {
   id: text("id")
     .primaryKey()
@@ -95,6 +110,11 @@ export const meetings = pgTable("meetings", {
   transcriptUrl: text("transcript_url"),
   recordingUrl: text("recording_url"),
   summary: text("summary"),
+  // AI-extracted after the meeting (Phase 2). Nullable so existing rows
+  // and meetings processed without an AI key stay valid.
+  actionItems: jsonb("action_items").$type<MeetingActionItem[]>(),
+  decisions: jsonb("decisions").$type<string[]>(),
+  followUpEmail: text("follow_up_email"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
