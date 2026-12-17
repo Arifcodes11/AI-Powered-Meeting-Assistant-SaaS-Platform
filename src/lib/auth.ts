@@ -7,18 +7,19 @@ import * as schema from "@/db/schema";
 import { polarClient } from "./polar";
 
 /**
- * Public base URL of the deployment, e.g. https://meetai.vercel.app.
- * BETTER_AUTH_URL wins; NEXT_PUBLIC_APP_URL is the fallback so a single
- * variable can drive both. On Vercel, if neither is set we derive the URL
- * from the platform-provided production domain. Locally this stays
- * undefined and Better Auth infers http://localhost:3000 from the request.
+ * Public base URL of the deployment, e.g. https://meetzo.vercel.app.
+ * BETTER_AUTH_URL wins; on Vercel the platform-provided production domain
+ * comes next so a stale NEXT_PUBLIC_APP_URL cannot pin auth to an old
+ * domain after a rename. NEXT_PUBLIC_APP_URL is the final fallback.
+ * Locally this stays undefined and Better Auth infers
+ * http://localhost:3000 from the request.
  */
 const baseURL =
   process.env.BETTER_AUTH_URL ??
-  process.env.NEXT_PUBLIC_APP_URL ??
   (process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : undefined);
+    : undefined) ??
+  process.env.NEXT_PUBLIC_APP_URL;
 
 /**
  * Origins allowed to call the auth API. Without this, production sign-up /
@@ -28,7 +29,7 @@ const baseURL =
  */
 const trustedOrigins = [
   baseURL,
-  process.env.NEXT_PUBLIC_APP_URL,
+  "https://meetzo.vercel.app",
   process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : undefined,
