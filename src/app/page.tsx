@@ -188,9 +188,9 @@ export default function LandingPage() {
             <a href="#features" className="transition-colors hover:text-green-700">
               Features
             </a>
-            <a href="#how-it-works" className="transition-colors hover:text-green-700">
+            <Link href="/how-to-use" className="transition-colors hover:text-green-700">
               How it works
-            </a>
+            </Link>
           </nav>
           <div className="flex items-center gap-2">
             <Button asChild variant="ghost" className="text-green-900 hover:bg-green-50 hover:text-green-800">
@@ -299,6 +299,20 @@ export default function LandingPage() {
                 </li>
               ))}
             </ol>
+            <Link
+              href="/how-to-use"
+              className="group mx-auto mt-8 flex max-w-2xl items-center justify-between gap-4 rounded-3xl bg-white px-6 py-5 ring-1 ring-green-200 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-green-600/10"
+            >
+              <span className="text-left">
+                <span className="block font-semibold">New to Meetzo?</span>
+                <span className="mt-0.5 block text-sm text-muted-foreground">
+                  Follow the full step-by-step guide — account, agent, call, summary.
+                </span>
+              </span>
+              <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-green-600 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-green-600/25 transition-colors group-hover:bg-green-700">
+                How to use <ArrowRightIcon className="size-4" />
+              </span>
+            </Link>
           </div>
         </section>
 
@@ -341,6 +355,9 @@ export default function LandingPage() {
           <Logo size={28} textClassName="text-base" />
           <p>AI-powered video meetings, transcripts and summaries.</p>
           <div className="flex gap-6 font-medium">
+            <Link href="/how-to-use" className="transition-colors hover:text-green-700">
+              How to use
+            </Link>
             <Link href="/sign-in" className="transition-colors hover:text-green-700">
               Sign in
             </Link>

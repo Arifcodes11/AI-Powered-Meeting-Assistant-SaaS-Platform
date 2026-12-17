@@ -269,6 +269,15 @@ export const SignUpView = () => {
         By clicking continue, you agree to our <a href="#">Terms of service</a>{" "}
         and <a href="#">Privacy Policy</a>
       </div>
+      <div className="text-center text-xs text-muted-foreground">
+        New here?{" "}
+        <Link
+          href="/how-to-use"
+          className="font-semibold text-green-700 underline-offset-4 hover:underline"
+        >
+          See how to use Meetzo
+        </Link>
+      </div>
     </div>
   );
 };

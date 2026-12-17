@@ -35,6 +35,24 @@ tiers** (no card) — the only paid piece is the optional live voice agent.
 - ⚙️ Inngest background jobs for transcript processing and summarization
 - 📱 Mobile-responsive UI with Tailwind v4 + shadcn/ui
 
+## 📖 How to use
+
+Full step-by-step guide (with demo login, tips and FAQ):
+**[/how-to-use](https://meetai-kohl.vercel.app/how-to-use)**
+
+Quick version:
+
+1. **Create an account** (or try the demo: `demo@meetai.app` / `Demo@12345` —
+   shared, so use your own account for private meetings)
+2. **Create an AI agent** — pick a template (Interviewer, Sales Coach,
+   Standup Host, Tutor, Brainstorm Partner) or write your own instructions
+3. **Create a meeting** — Copy invite to share the join link, or Add to
+   calendar (.ics)
+4. **Start the call** — allow camera/mic; recording, captions and transcript
+   are automatic. Leave when done.
+5. **After the call** — summary, action items, decisions, follow-up email,
+   transcript search, talk-time analytics, report download and Ask AI chat
+
 ## 🛠️ Tech Stack
 
 | Layer | Technology |
