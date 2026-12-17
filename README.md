@@ -11,17 +11,17 @@ tiers** (no card) — the only paid piece is the optional live voice agent.
 🔑 **Demo:** `demo@meetai.app` / `Demo@12345`
 
 <p align="center">
-  <img src="docs/screenshots/landing.jpg" alt="Meetzo landing page — Meetings that remember everything" width="820" />
+  <img src="docs/screenshots/landing.jpg" alt="Meetzo landing page — Meetings that remember everything" width="640" />
 </p>
 
 ## 📸 Screenshots
 
 | Meetings workspace | AI agents |
 | --- | --- |
-| <img src="docs/screenshots/meetings.jpg" alt="Meetzo meetings workspace with deep-green sidebar and mint canvas" width="410" /> | <img src="docs/screenshots/agents.jpg" alt="Meetzo AI agents workspace" width="410" /> |
+| <img src="docs/screenshots/meetings.jpg" alt="Meetzo meetings workspace with deep-green sidebar and mint canvas" width="320" /> | <img src="docs/screenshots/agents.jpg" alt="Meetzo AI agents workspace" width="320" /> |
 
 <p align="center">
-  <img src="docs/screenshots/how-to-use.jpg" alt="Meetzo how-to-use guide with step-by-step instructions" width="700" />
+  <img src="docs/screenshots/how-to-use.jpg" alt="Meetzo how-to-use guide with step-by-step instructions" width="520" />
 </p>
 
 ---
@@ -109,8 +109,8 @@ Prerequisites: Node.js 20+ and free accounts for
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/Arifcodes11/AI-Powered-Meeting-Assistant-SaaS-Platform.git
-cd AI-Powered-Meeting-Assistant-SaaS-Platform
+git clone https://github.com/Arifcodes11/meetzo.git
+cd meetzo
 
 # 2. Install dependencies (npm - this repo uses package-lock.json)
 npm install
