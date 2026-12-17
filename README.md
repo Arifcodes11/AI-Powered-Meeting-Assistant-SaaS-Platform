@@ -216,3 +216,5 @@ in [`.env.example`](./.env.example). Never commit a filled-in `.env` file.
 ## 📄 License
 
 Private project — all rights reserved.
+
+© 2025 Mohammed Arif. All rights reserved.
