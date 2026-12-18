@@ -44,7 +44,7 @@ export const CallConnect = ({
         name: userName,
         image: userImage,
       },
-      tokenProvider: generateToken,
+      tokenProvider: () => generateToken({ meetingId }),
     });
     setClient(_client);
 
@@ -52,7 +52,7 @@ export const CallConnect = ({
       _client.disconnectUser();
       setClient(undefined);
     };
-  }, [streamApiKey, userId, userName, userImage, generateToken]);
+  }, [streamApiKey, userId, userName, userImage, generateToken, meetingId]);
 
   const [call, setCall] = useState<Call>();
 

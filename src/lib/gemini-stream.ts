@@ -1,3 +1,4 @@
+import { logError } from "./security";
 import { getGeminiModel } from "./gemini";
 
 /**
@@ -60,7 +61,7 @@ export const geminiStream = {
                 ],
               };
             } catch (error) {
-              console.error("Error using Gemini API:", error);
+              logError("gemini", error);
               throw error;
             }
           },

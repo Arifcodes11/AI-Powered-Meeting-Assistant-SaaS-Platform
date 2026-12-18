@@ -1,3 +1,4 @@
+import { logError } from "./security";
 import { getGeminiModel } from "./gemini";
 import { ChatCompletionMessageParam } from "openai/resources/index.mjs";
 
@@ -73,7 +74,7 @@ export const geminiChat = {
           ],
         };
       } catch (error) {
-        console.error("Error using Gemini API:", error);
+        logError("gemini", error);
         throw error;
       }
     },

@@ -213,8 +213,39 @@ Enable these Stream webhook events: `call.session_started`,
 Every variable — required vs optional, and where to get it — is documented
 in [`.env.example`](./.env.example). Never commit a filled-in `.env` file.
 
+
+## 🛡️ Security
+
+- **Authentication** — Better Auth email/password (min. 10-char passwords,
+  secure httpOnly cookies, 7-day sessions) with built-in rate limiting on
+  sign-in/sign-up endpoints; optional GitHub/Google OAuth.
+- **Ownership isolation** — every meeting, agent, transcript and action item
+  is scoped to its owner server-side (tRPC); Stream video/chat tokens are
+  only minted for meetings you own, with least-privilege `user` role.
+- **Webhooks** — Stream webhooks require a matching API key (timing-safe
+  compare) **and** a valid signature; payloads are schema-validated,
+  size-capped and idempotent, so redeliveries can't re-trigger AI jobs.
+- **SSRF protection** — transcript files are fetched server-side only from
+  allowlisted Stream storage hosts (HTTPS, redirect re-validation, timeout
+  and size caps).
+- **Browser hardening** — Content-Security-Policy, HSTS, frame denial,
+  `nosniff`, strict referrer policy and a Permissions-Policy that grants
+  camera/microphone to this origin only.
+- **Rate limits & input caps** — token minting, meeting/agent creation and
+  AI Q&A are rate-limited; names, instructions and questions are
+  length-capped and validated with Zod.
+- **Secrets** — keys live only in environment variables (never committed;
+  `.env*` is git-ignored). Only public Stream API keys use `NEXT_PUBLIC_`.
+
+Found a vulnerability? Please report it privately to the maintainer via
+[GitHub](https://github.com/Arifcodes11) instead of opening a public issue.
+
 ## 📄 License
 
-Private project — all rights reserved.
+[MIT](./LICENSE) © Mohammed Arif
 
-© 2025 Mohammed Arif. All rights reserved.
+---
+
+<div align="center">
+<sub>Built by <a href="https://github.com/Arifcodes11">Mohammed Arif</a> · © 2026 Mohammed Arif</sub>
+</div>

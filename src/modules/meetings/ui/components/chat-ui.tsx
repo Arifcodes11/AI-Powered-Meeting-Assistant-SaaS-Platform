@@ -37,7 +37,7 @@ export const ChatUI = ({
   const streamApiKey = process.env.NEXT_PUBLIC_STREAM_CHAT_API_KEY;
   const client = useCreateChatClient({
     apiKey: streamApiKey ?? "",
-    tokenOrProvider: generateChatToken,
+    tokenOrProvider: () => generateChatToken({ meetingId }),
     userData: {
       id: userId,
       name: userName,

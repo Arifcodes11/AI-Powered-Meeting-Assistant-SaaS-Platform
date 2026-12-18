@@ -1,3 +1,4 @@
+import { logError } from "./security";
 import { getGeminiModel } from "./gemini";
 
 /**
@@ -5,7 +6,6 @@ import { getGeminiModel } from "./gemini";
  * This allows for easier replacement of OpenAI with Gemini in the codebase
  */
 export const createGeminiAgent = ({
-  name,
   system,
 }: {
   name: string;
@@ -40,7 +40,7 @@ export const createGeminiAgent = ({
           ],
         };
       } catch (error) {
-        console.error(`Error in ${name} agent using Gemini API:`, error);
+        logError("gemini", error);
         throw error;
       }
     },

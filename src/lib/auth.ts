@@ -34,7 +34,10 @@ const trustedOrigins = [
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : undefined,
   process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
-  "http://localhost:3000",
+  // Localhost is only a trusted origin outside production.
+  ...(process.env.NODE_ENV === "production"
+    ? []
+    : ["http://localhost:3000"]),
 ].filter((origin): origin is string => Boolean(origin));
 
 /**
@@ -94,6 +97,28 @@ export const auth = betterAuth({
   socialProviders,
   emailAndPassword: {
     enabled: true,
+    minPasswordLength: 10,
+    maxPasswordLength: 128,
+  },
+  session: {
+    expiresIn: 60 * 60 * 24 * 7, // 7 days
+    updateAge: 60 * 60 * 24, // refresh at most once a day
+    cookieCache: { enabled: true, maxAge: 5 * 60 },
+  },
+  // Built-in brute-force protection for auth endpoints (per IP).
+  rateLimit: {
+    enabled: true,
+    window: 60,
+    max: 100,
+    customRules: {
+      "/sign-in/email": { window: 60, max: 10 },
+      "/sign-up/email": { window: 60 * 60, max: 10 },
+      "/forget-password": { window: 60 * 60, max: 5 },
+    },
+  },
+  advanced: {
+    useSecureCookies: process.env.NODE_ENV === "production",
+    cookiePrefix: "meetzo",
   },
   database: drizzleAdapter(db, {
     provider: "pg",

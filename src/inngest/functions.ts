@@ -10,6 +10,7 @@ import {
   parseMeetingInsights,
 } from "@/lib/meeting-insights";
 import type { StreamTranscriptItem } from "@/modules/meetings/types";
+import { fetchTranscriptText, logError } from "@/lib/security";
 
 const SUMMARIZER_SYSTEM_PROMPT = `
 You are an expert summarizer. You write readable, concise, simple content. You are given a transcript of a meeting and you need to summarize it.
@@ -56,13 +57,16 @@ export const meetingsProcessing = inngest.createFunction(
   { event: "meetings/processing" },
   async ({ event, step }) => {
     const response = await step.run("fetch-transcript", async () => {
-      const res = await fetch(event.data.transcriptUrl);
-      if (!res.ok) {
-        throw new Error(
-          `Failed to fetch transcript: ${res.status} ${res.statusText}`
-        );
+      // Only fetch the transcript URL stored for this meeting by the
+      // signature-verified webhook, and only from Stream file hosts.
+      const [meeting] = await db
+        .select({ transcriptUrl: meetings.transcriptUrl })
+        .from(meetings)
+        .where(eq(meetings.id, event.data.meetingId));
+      if (!meeting?.transcriptUrl) {
+        throw new Error("Meeting transcript not found");
       }
-      return res.text();
+      return fetchTranscriptText(meeting.transcriptUrl);
     });
 
     const transcript = await step.run("parse-transcript", async () => {
@@ -126,7 +130,7 @@ export const meetingsProcessing = inngest.createFunction(
       } catch (error) {
         // Complete the meeting with a clear placeholder rather than leaving
         // it stuck in "processing" when the AI provider errors.
-        console.error("Error generating meeting summary:", error);
+        logError("inngest.summarize", error);
         return (
           "### Overview\n" +
           "Summary generation failed (the AI provider returned an error). " +
@@ -155,7 +159,7 @@ export const meetingsProcessing = inngest.createFunction(
         // insights; the meeting still completes with its summary.
         return parseMeetingInsights(text);
       } catch (error) {
-        console.error("Error extracting meeting insights:", error);
+        logError("inngest.insights", error);
         return EMPTY_INSIGHTS;
       }
     });

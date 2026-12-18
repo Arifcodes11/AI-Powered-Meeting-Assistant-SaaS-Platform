@@ -2,6 +2,7 @@ import { agents, meetings } from "@/db/schema";
 import { eq, count } from "drizzle-orm";
 import { db } from "@/db";
 import { polarClient } from "@/lib/polar";
+import { logError } from "@/lib/security";
 import { createTRPCRouter, protectedProcedure } from "@/trpc/init";
 
 export const premiumRouter = createTRPCRouter({
@@ -22,7 +23,7 @@ export const premiumRouter = createTRPCRouter({
       });
       return product;
     } catch (error) {
-      console.error("Error fetching subscription:", error);
+      logError("premium", error);
       return null;
     }
   }),
@@ -36,7 +37,7 @@ export const premiumRouter = createTRPCRouter({
 
       return products.result.items;
     } catch (error) {
-      console.error("Error fetching products:", error);
+      logError("premium", error);
       return [];
     }
   }),
@@ -52,7 +53,7 @@ export const premiumRouter = createTRPCRouter({
         return null;
       }
     } catch (error) {
-      console.error("Error fetching customer state:", error);
+      logError("premium", error);
       // Continue with free usage check
     }
     const [userMeetings] = await db

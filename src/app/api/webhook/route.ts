@@ -15,6 +15,32 @@ import { getStreamChat, isStreamChatConfigured } from "@/lib/stream-chat";
 import { generateAiText } from "@/lib/ai-text";
 import { inngest } from "@/inngest/client";
 import { generateAvatarUri } from "@/lib/avatar";
+import { z } from "zod";
+import { timingSafeEqual } from "node:crypto";
+import {
+  checkRateLimit,
+  isAllowedStreamFileUrl,
+  logError,
+} from "@/lib/security";
+
+const MAX_WEBHOOK_BYTES = 1_000_000;
+const MAX_QUESTION_CHARS = 2_000;
+
+const payloadSchema = z
+  .object({ type: z.string().max(100) })
+  .passthrough();
+
+function timingSafeStringEqual(a: string, b: string): boolean {
+  const ba = Buffer.from(a);
+  const bb = Buffer.from(b);
+  return ba.length === bb.length && timingSafeEqual(ba, bb);
+}
+
+function meetingIdFromCallCid(callCid: unknown): string | null {
+  if (typeof callCid !== "string") return null;
+  const id = callCid.split(":")[1];
+  return id && id.length <= 64 ? id : null;
+}
 
 /**
  * Stream webhook receiver. Point BOTH Stream apps at this URL:
@@ -69,12 +95,19 @@ export async function POST(req: NextRequest) {
   const knownApiKeys = [
     process.env.NEXT_PUBLIC_STREAM_VIDEO_API_KEY,
     process.env.NEXT_PUBLIC_STREAM_CHAT_API_KEY,
-  ].filter(Boolean);
-  if (!knownApiKeys.includes(apiKey)) {
+  ].filter((k): k is string => Boolean(k));
+  if (!knownApiKeys.some((k) => timingSafeStringEqual(k, apiKey))) {
     return NextResponse.json({ error: "Unknown API key" }, { status: 401 });
   }
 
+  const declaredLength = Number(req.headers.get("content-length") ?? 0);
+  if (declaredLength > MAX_WEBHOOK_BYTES) {
+    return NextResponse.json({ error: "Payload too large" }, { status: 413 });
+  }
   const body = await req.text();
+  if (body.length > MAX_WEBHOOK_BYTES) {
+    return NextResponse.json({ error: "Payload too large" }, { status: 413 });
+  }
 
   if (!verifySignature(body, signature)) {
     return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
@@ -82,12 +115,15 @@ export async function POST(req: NextRequest) {
 
   let payload: Record<string, unknown>;
   try {
-    payload = JSON.parse(body) as Record<string, unknown>;
+    payload = payloadSchema.parse(JSON.parse(body)) as Record<
+      string,
+      unknown
+    >;
   } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
   }
 
-  const eventType = payload?.type;
+  const eventType = payload.type;
 
   if (eventType === "call.session_started") {
     const event = payload as unknown as CallSessionStartedEvent;
@@ -165,12 +201,12 @@ export async function POST(req: NextRequest) {
         );
       }
     } catch (error) {
-      console.error("Error connecting agent to meeting:", error);
+      logError("webhook.connect-agent", error);
       // Continue with the meeting even if agent connection fails.
     }
   } else if (eventType === "call.session_participant_left") {
     const event = payload as unknown as CallSessionParticipantLeftEvent;
-    const meetingId = event.call_cid.split(":")[1];
+    const meetingId = meetingIdFromCallCid(event.call_cid);
 
     if (!meetingId) {
       return NextResponse.json({ error: "Missing meetingId" }, { status: 400 });
@@ -207,18 +243,32 @@ export async function POST(req: NextRequest) {
       .where(and(eq(meetings.id, meetingId), eq(meetings.status, "active")));
   } else if (eventType === "call.transcription_ready") {
     const event = payload as unknown as CallTranscriptionReadyEvent;
-    const meetingId = event.call_cid.split(":")[1]; // call_cid:<id>
+    const meetingId = meetingIdFromCallCid(event.call_cid); // call_cid:<id>
 
-    const [updatedMeeting] = await db
-      .update(meetings)
-      .set({
-        transcriptUrl: event.call_transcription.url,
-      })
-      .where(eq(meetings.id, meetingId))
-      .returning();
-    if (!updatedMeeting) {
+    const transcriptUrl = event.call_transcription?.url;
+    if (!meetingId || !transcriptUrl || !isAllowedStreamFileUrl(transcriptUrl)) {
+      return NextResponse.json({ error: "Invalid transcript" }, { status: 400 });
+    }
+    const [current] = await db
+      .select()
+      .from(meetings)
+      .where(eq(meetings.id, meetingId));
+    if (!current) {
       return NextResponse.json({ error: "Meeting not found" }, { status: 404 });
     }
+    // Idempotency: Stream may redeliver. Same transcript already processed
+    // (or processing) must not re-trigger AI summarization.
+    if (
+      current.transcriptUrl === transcriptUrl &&
+      (current.status === "completed" || current.status === "processing")
+    ) {
+      return NextResponse.json({ status: "ok", duplicate: true });
+    }
+    const [updatedMeeting] = await db
+      .update(meetings)
+      .set({ transcriptUrl, status: "processing" })
+      .where(eq(meetings.id, meetingId))
+      .returning();
     await inngest.send({
       name: "meetings/processing",
       data: {
@@ -228,15 +278,17 @@ export async function POST(req: NextRequest) {
     });
   } else if (eventType === "call.recording_ready") {
     const event = payload as unknown as CallRecordingReadyEvent;
-    const meetingId = event.call_cid.split(":")[1]; // call_cid:<id>
+    const meetingId = meetingIdFromCallCid(event.call_cid); // call_cid:<id>
 
     // BUG FIX: this used to write the recording URL into transcriptUrl,
     // clobbering the transcript. The schema has a dedicated column.
+    const recordingUrl = event.call_recording?.url;
+    if (!meetingId || !recordingUrl || !isAllowedStreamFileUrl(recordingUrl)) {
+      return NextResponse.json({ error: "Invalid recording" }, { status: 400 });
+    }
     await db
       .update(meetings)
-      .set({
-        recordingUrl: event.call_recording.url,
-      })
+      .set({ recordingUrl })
       .where(eq(meetings.id, meetingId));
   } else if (eventType === "message.new") {
     const event = payload as unknown as MessageNewEvent;
@@ -245,7 +297,13 @@ export async function POST(req: NextRequest) {
     const channelId = event.channel_id;
     const text = event.message?.text;
 
-    if (!userId || !channelId || !text) {
+    if (
+      !userId ||
+      !channelId ||
+      channelId.length > 64 ||
+      !text ||
+      text.length > MAX_QUESTION_CHARS
+    ) {
       return NextResponse.json(
         { error: "Missing required fields" },
         { status: 400 }
@@ -269,8 +327,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Agent not found" }, { status: 404 });
     }
 
-    // Ignore the agent's own messages to avoid reply loops.
-    if (userId !== existingAgent.id) {
+    // Only the meeting owner may ask the AI (prevents summary leakage and
+    // AI-cost abuse by anyone who can post to the channel), and never
+    // reply to the agent's own messages.
+    if (userId === existingMeeting.userId && userId !== existingAgent.id) {
+      if (!checkRateLimit(`qa:${userId}`, 20, 60_000)) {
+        return NextResponse.json({ status: "ok", rateLimited: true });
+      }
       const streamChat = getStreamChat();
       const channel = streamChat.channel("messaging", channelId);
       await channel.watch();
@@ -315,7 +378,7 @@ Be concise, helpful, and focus on providing accurate information from the meetin
           messages: [...previousMessages, { role: "user", content: text }],
         });
       } catch (error) {
-        console.error("Error generating meeting Q&A reply:", error);
+        logError("webhook.qa", error);
       }
       if (!replyText) {
         replyText =

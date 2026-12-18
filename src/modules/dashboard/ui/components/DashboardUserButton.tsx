@@ -30,7 +30,6 @@ export const DashboardUserButton = () => {
   const { data, isPending } = authClient.useSession();
   
   // For debugging purposes
-  console.log("Session data:", data);
 
   const onLogout = () => {
     authClient.signOut({

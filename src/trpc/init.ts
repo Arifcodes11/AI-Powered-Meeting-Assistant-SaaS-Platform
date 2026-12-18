@@ -3,6 +3,7 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import { headers } from "next/headers";
 import { cache } from "react";
 import { polarClient } from "@/lib/polar";
+import { logError } from "@/lib/security";
 import { db } from "@/db";
 import { agents, meetings } from "@/db/schema";
 import { count, eq } from "drizzle-orm";
@@ -49,7 +50,7 @@ export const premiumProcedure = (entity: "meetings" | "agents") =>
         externalId: ctx.auth.user.id,
       });
     } catch (error) {
-      console.error("Error fetching Polar customer state:", error);
+      logError("polar.customer-state", error);
       // Continue with empty subscriptions
     }
 

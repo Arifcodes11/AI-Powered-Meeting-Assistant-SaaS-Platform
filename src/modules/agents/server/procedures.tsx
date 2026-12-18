@@ -15,6 +15,9 @@ import {
   MIN_PAGE_SIZE,
 } from "@/constants";
 import { TRPCError } from "@trpc/server";
+import { checkRateLimit, escapeLike } from "@/lib/security";
+
+const idSchema = z.string().min(1).max(64);
 
 export const agentsRouter = createTRPCRouter({
   update: protectedProcedure
@@ -39,7 +42,7 @@ export const agentsRouter = createTRPCRouter({
     }),
 
   remove: protectedProcedure
-    .input(z.object({ id: z.string() }))
+    .input(z.object({ id: idSchema }))
     .mutation(async ({ ctx, input }) => {
       const [removedAgent] = await db
         .delete(agents)
@@ -58,7 +61,7 @@ export const agentsRouter = createTRPCRouter({
     }),
 
   getOne: protectedProcedure
-    .input(z.object({ id: z.string() }))
+    .input(z.object({ id: idSchema }))
     .query(async ({ input, ctx }) => {
       const [existingAgent] = await db
         .select({
@@ -78,13 +81,13 @@ export const agentsRouter = createTRPCRouter({
   getMany: protectedProcedure
     .input(
       z.object({
-        page: z.number().default(DEFAULT_PAGE),
+        page: z.number().int().min(1).max(1000).default(DEFAULT_PAGE),
         pageSize: z
           .number()
           .min(MIN_PAGE_SIZE)
           .max(MAX_PAGE_SIZE)
           .default(DEFAULT_PAGE_SIZE),
-        search: z.string().nullish(),
+        search: z.string().max(100).nullish(),
       })
     )
     .query(async ({ ctx, input }) => {
@@ -98,7 +101,7 @@ export const agentsRouter = createTRPCRouter({
         .where(
           and(
             eq(agents.userId, ctx.auth.user.id),
-            search ? ilike(agents.name, `%${search}%`) : undefined
+            search ? ilike(agents.name, `%${escapeLike(search)}%`) : undefined
           )
         )
         .orderBy(desc(agents.createdAt), desc(agents.id))
@@ -111,7 +114,7 @@ export const agentsRouter = createTRPCRouter({
         .where(
           and(
             eq(agents.userId, ctx.auth.user.id),
-            search ? ilike(agents.name, `%${search}%`) : undefined
+            search ? ilike(agents.name, `%${escapeLike(search)}%`) : undefined
           )
         );
 
@@ -125,6 +128,9 @@ export const agentsRouter = createTRPCRouter({
   create: premiumProcedure("agents")
     .input(agentsInsertSchema)
     .mutation(async ({ input, ctx }) => {
+      if (!checkRateLimit(`agent-create:${ctx.auth.user.id}`, 20, 60_000)) {
+        throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Too many requests" });
+      }
       const [createdAgent] = await db
         .insert(agents)
         .values({

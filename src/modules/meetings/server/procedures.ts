@@ -28,20 +28,46 @@ import { MeetingStatus, StreamTranscriptItem } from "../types";
 import { getStreamVideo } from "@/lib/stream-video";
 import { generateAvatarUri } from "@/lib/avatar";
 import { getStreamChat } from "@/lib/stream-chat";
+import {
+  checkRateLimit,
+  escapeLike,
+  fetchTranscriptText,
+  logError,
+} from "@/lib/security";
+
+const idSchema = z.string().min(1).max(64);
+
+/** The caller must own the meeting before any Stream token is minted. */
+async function requireOwnedMeeting(meetingId: string, userId: string) {
+  const [meeting] = await db
+    .select()
+    .from(meetings)
+    .where(and(eq(meetings.id, meetingId), eq(meetings.userId, userId)));
+  if (!meeting) {
+    throw new TRPCError({ code: "NOT_FOUND", message: "Meeting not found" });
+  }
+  return meeting;
+}
 
 export const meetingsRouter = createTRPCRouter({
-  generateChatToken: protectedProcedure.mutation(async ({ ctx }) => {
-    const streamChat = getStreamChat();
-    const token = streamChat.createToken(ctx.auth.user.id);
-    await streamChat.upsertUser({
-      id: ctx.auth.user.id,
-      role: "admin",
-    });
-
-    return token;
-  }),
+  generateChatToken: protectedProcedure
+    .input(z.object({ meetingId: idSchema }))
+    .mutation(async ({ ctx, input }) => {
+      await requireOwnedMeeting(input.meetingId, ctx.auth.user.id);
+      if (!checkRateLimit(`chat-token:${ctx.auth.user.id}`, 30, 60_000)) {
+        throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Too many requests" });
+      }
+      const streamChat = getStreamChat();
+      const token = streamChat.createToken(ctx.auth.user.id);
+      await streamChat.upsertUser({
+        id: ctx.auth.user.id,
+        name: ctx.auth.user.name,
+        role: "user",
+      });
+      return token;
+    }),
   getTranscript: protectedProcedure
-    .input(z.object({ id: z.string() }))
+    .input(z.object({ id: idSchema }))
     .query(async ({ input, ctx }) => {
       const [existingMeeting] = await db
         .select()
@@ -58,12 +84,11 @@ export const meetingsRouter = createTRPCRouter({
       if (!existingMeeting.transcriptUrl) {
         return [];
       }
-      const transcript = await fetch(existingMeeting.transcriptUrl)
-        .then((res) => res.text())
+      const transcript = await fetchTranscriptText(
+        existingMeeting.transcriptUrl
+      )
         .then((text) => JSONL.parse<StreamTranscriptItem>(text))
-        .catch(() => {
-          return [];
-        });
+        .catch(() => [] as StreamTranscriptItem[]);
 
       const speakerIds = [
         ...new Set(transcript.map((item) => item.speaker_id)),
@@ -125,30 +150,34 @@ export const meetingsRouter = createTRPCRouter({
       });
       return transriptWithSpeakers;
     }),
-  generateToken: protectedProcedure.mutation(async ({ ctx }) => {
-    const streamVideo = getStreamVideo();
-    await streamVideo.upsertUsers([
-      {
-        id: ctx.auth.user.id,
-        name: ctx.auth.user.name,
-        role: "admin",
-        image:
-          ctx.auth.user.image ??
-          generateAvatarUri({ seed: ctx.auth.user.name, variant: "initials" }),
-      },
-    ]);
-    const expirationTime = Math.floor(Date.now() / 1000) + 3600;
-    const issuedAt = Math.floor(Date.now() / 1000) - 60;
-
-    const token = streamVideo.generateUserToken({
-      user_id: ctx.auth.user.id,
-      exp: expirationTime,
-      validity_in_seconds: issuedAt,
-    });
-    return token;
-  }),
+  generateToken: protectedProcedure
+    .input(z.object({ meetingId: idSchema }))
+    .mutation(async ({ ctx, input }) => {
+      await requireOwnedMeeting(input.meetingId, ctx.auth.user.id);
+      if (!checkRateLimit(`video-token:${ctx.auth.user.id}`, 30, 60_000)) {
+        throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Too many requests" });
+      }
+      const streamVideo = getStreamVideo();
+      await streamVideo.upsertUsers([
+        {
+          id: ctx.auth.user.id,
+          name: ctx.auth.user.name,
+          role: "user",
+          image:
+            ctx.auth.user.image ??
+            generateAvatarUri({ seed: ctx.auth.user.name, variant: "initials" }),
+        },
+      ]);
+      const expirationTime = Math.floor(Date.now() / 1000) + 3600;
+      const issuedAt = Math.floor(Date.now() / 1000) - 60;
+      return streamVideo.generateUserToken({
+        user_id: ctx.auth.user.id,
+        exp: expirationTime,
+        validity_in_seconds: issuedAt,
+      });
+    }),
   remove: protectedProcedure
-    .input(z.object({ id: z.string() }))
+    .input(z.object({ id: idSchema }))
     .mutation(async ({ ctx, input }) => {
       const [removedMeeting] = await db
         .delete(meetings)
@@ -169,6 +198,16 @@ export const meetingsRouter = createTRPCRouter({
   update: protectedProcedure
     .input(meetingsUpdateSchema)
     .mutation(async ({ ctx, input }) => {
+      // The replacement agent must also belong to the caller.
+      const [ownedAgent] = await db
+        .select({ id: agents.id })
+        .from(agents)
+        .where(
+          and(eq(agents.id, input.agentId), eq(agents.userId, ctx.auth.user.id))
+        );
+      if (!ownedAgent) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Agent not found" });
+      }
       const [updatedMeeting] = await db
         .update(meetings)
         .set({ name: input.name, agentId: input.agentId })
@@ -180,7 +219,7 @@ export const meetingsRouter = createTRPCRouter({
       if (!updatedMeeting) {
         throw new TRPCError({
           code: "NOT_FOUND",
-          message: "Agent not found",
+          message: "Meeting not found",
         });
       }
       return updatedMeeting;
@@ -189,8 +228,8 @@ export const meetingsRouter = createTRPCRouter({
   toggleActionItem: protectedProcedure
     .input(
       z.object({
-        meetingId: z.string(),
-        actionItemId: z.string(),
+        meetingId: idSchema,
+        actionItemId: idSchema,
         done: z.boolean(),
       })
     )
@@ -242,6 +281,9 @@ export const meetingsRouter = createTRPCRouter({
   create: premiumProcedure("meetings")
     .input(meetingsInsertSchema)
     .mutation(async ({ input, ctx }) => {
+      if (!checkRateLimit(`meeting-create:${ctx.auth.user.id}`, 20, 60_000)) {
+        throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Too many requests" });
+      }
       // Fail fast with a clear error if Stream Video is not configured,
       // before writing anything to the database.
       const streamVideo = getStreamVideo();
@@ -305,13 +347,17 @@ export const meetingsRouter = createTRPCRouter({
       } catch (error) {
         // Don't leave an orphan "upcoming" meeting with no Stream call.
         await db.delete(meetings).where(eq(meetings.id, createdMeeting.id));
-        throw error;
+        logError("meetings.create", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Could not create the meeting call. Please try again.",
+        });
       }
 
       return createdMeeting;
     }),
   getOne: protectedProcedure
-    .input(z.object({ id: z.string() }))
+    .input(z.object({ id: idSchema }))
     .query(async ({ input, ctx }) => {
       const [existingMeeting] = await db
         .select({
@@ -338,14 +384,14 @@ export const meetingsRouter = createTRPCRouter({
   getMany: protectedProcedure
     .input(
       z.object({
-        page: z.number().default(DEFAULT_PAGE),
+        page: z.number().int().min(1).max(1000).default(DEFAULT_PAGE),
         pageSize: z
           .number()
           .min(MIN_PAGE_SIZE)
           .max(MAX_PAGE_SIZE)
           .default(DEFAULT_PAGE_SIZE),
-        search: z.string().nullish(),
-        agentId: z.string().nullish(),
+        search: z.string().max(100).nullish(),
+        agentId: idSchema.nullish(),
         status: z
           .enum([
             MeetingStatus.Upcoming,
@@ -374,8 +420,8 @@ export const meetingsRouter = createTRPCRouter({
             eq(meetings.userId, ctx.auth.user.id),
             search
               ? or(
-                  ilike(meetings.name, `%${search}%`),
-                  ilike(meetings.summary, `%${search}%`)
+                  ilike(meetings.name, `%${escapeLike(search)}%`),
+                  ilike(meetings.summary, `%${escapeLike(search)}%`)
                 )
               : undefined,
             status ? eq(meetings.status, status) : undefined,
@@ -395,8 +441,8 @@ export const meetingsRouter = createTRPCRouter({
             eq(meetings.userId, ctx.auth.user.id),
             search
               ? or(
-                  ilike(meetings.name, `%${search}%`),
-                  ilike(meetings.summary, `%${search}%`)
+                  ilike(meetings.name, `%${escapeLike(search)}%`),
+                  ilike(meetings.summary, `%${escapeLike(search)}%`)
                 )
               : undefined,
             status ? eq(meetings.status, status) : undefined,
