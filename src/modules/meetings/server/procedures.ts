@@ -391,7 +391,12 @@ export const meetingsRouter = createTRPCRouter({
           .max(MAX_PAGE_SIZE)
           .default(DEFAULT_PAGE_SIZE),
         search: z.string().max(100).nullish(),
-        agentId: idSchema.nullish(),
+        // The filter hook sends "" for "no agent selected"; treat it as unset.
+        agentId: z
+          .string()
+          .max(64)
+          .nullish()
+          .transform((value) => value || undefined),
         status: z
           .enum([
             MeetingStatus.Upcoming,
