@@ -214,6 +214,22 @@ Every variable — required vs optional, and where to get it — is documented
 in [`.env.example`](./.env.example). Never commit a filled-in `.env` file.
 
 
+## 🛠️ Development & project structure
+
+Meetzo is a single full-stack Next.js app (no `frontend/`/`backend/`
+split): UI routes in `src/app/`, feature modules in `src/modules/`, typed
+API in `src/trpc/`, data in `src/db/`, background jobs in `src/inngest/`.
+
+| Guide | What it covers |
+|---|---|
+| [docs/PRINCIPLES.md](docs/PRINCIPLES.md) | Development principles: SOLID, DRY, KISS, YAGNI, security, testing |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Internal separation, request/data flow, why no frontend/backend split |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Local setup, scripts, env var names |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Vercel root directory, webhooks, Inngest sync, rollback |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Branching, Conventional Commits, PR process |
+| [CHANGELOG.md](CHANGELOG.md) | Release history (Keep a Changelog) |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md) · [SUPPORT.md](SUPPORT.md) | Community, security reporting, help |
+
 ## 🛡️ Security
 
 - **Authentication** — Better Auth email/password (min. 10-char passwords,
