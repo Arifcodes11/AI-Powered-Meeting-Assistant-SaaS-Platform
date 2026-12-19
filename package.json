@@ -77,7 +77,7 @@
     "nuqs": "^2.4.3",
     "openai": "^5.19.1",
     "react": "^19.0.0",
-    "react-day-picker": "^9.9.0",
+    "react-day-picker": "^10.0.3",
     "react-dom": "^19.0.0",
     "react-error-boundary": "^6.0.0",
     "react-highlight-words": "^0.21.0",
